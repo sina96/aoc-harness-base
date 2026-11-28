@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in AoC Coach doesn't work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: harness
+    attributes:
+      label: Harness
+      options: [Claude Code, Pi, Codex, Other (vendor mode)]
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install mode
+      options: [plugin, vendor, not sure]
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language pack
+      options: [Go, Kotlin, Rust, TypeScript, Python, Not language-specific]
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `python3 .coach/bin/coach.py doctor`
+      description: Run it in your AoC repo. Remove anything private (paths, skill names) you'd rather not share.
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: OS, harness version, logs, screenshots. Leave puzzle text and inputs out (Advent of Code asks people not to share them).

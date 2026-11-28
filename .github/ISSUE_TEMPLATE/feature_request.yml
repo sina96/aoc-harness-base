@@ -1,0 +1,25 @@
+name: Feature or improvement
+description: An idea for the coach, a skill, a report or the docs.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you're trying to do
+      description: The learning situation or workflow this would help with.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How you'd like it to work. Mockups or example prompts welcome.
+    validations:
+      required: true
+  - type: checkboxes
+    id: tutor
+    attributes:
+      label: Tutor first
+      options:
+        - label: The idea keeps the learner writing the puzzle logic (AoC Coach helps learners rather than solving for them).
+          required: true

@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: ruff
+        run: uvx ruff check . && uvx ruff format --check .
+      - name: pyright
+        run: uvx pyright install.py core/coach/bin core/reports/build.py
+      - name: shell syntax
+        run: for f in install.sh assets/source/render.sh assets/source/publish.sh; do sh -n "$f"; done
+      - name: plugin manifests are valid JSON
+        run: |
+          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json \
+                   .agents/plugins/marketplace.json package.json core/adapters/claude/plugin-hooks.json; do
+            python3 -m json.tool "$f" > /dev/null
+          done
+
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [go, python, typescript]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - if: matrix.lang == 'go'
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - if: matrix.lang == 'python'
+        uses: astral-sh/setup-uv@v6
+      - if: matrix.lang == 'typescript'
+        uses: oven-sh/setup-bun@v2
+      - name: install the coach (vendor mode)
+        run: ./install.sh --target "$RUNNER_TEMP/aoc" --lang ${{ matrix.lang }} --install vendor --yes
+      - name: scaffold a day and run its tests
+        working-directory: ${{ runner.temp }}/aoc
+        run: |
+          python3 .coach/bin/coach.py new-day 2026 1
+          cmd=$(python3 -c "import tomllib; c = tomllib.load(open('.coach/pack/pack.toml', 'rb'))['commands']['test']; print(c.replace('{year}', '2026').replace('{day2}', '01'))")
+          sh -c "$cmd"
+      - name: old-school guard blocks an edit
+        working-directory: ${{ runner.temp }}/aoc
+        run: |
+          echo '{"prompt": "::mode old-school"}' | python3 .coach/bin/coach.py prompt > /dev/null
+          file=$(python3 -c "import tomllib; print(tomllib.load(open('.coach/pack/pack.toml', 'rb'))['layout']['day_dir'].replace('{year}', '2026').replace('{day2}', '01'))")
+          echo "{\"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"$PWD/$file/x.${{ matrix.lang == 'python' && 'py' || matrix.lang == 'typescript' && 'ts' || 'go' }}\"}}" \
+            | python3 .coach/bin/guard.py | grep -q deny

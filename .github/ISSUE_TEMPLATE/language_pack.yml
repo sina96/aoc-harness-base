@@ -1,0 +1,24 @@
+name: Language pack
+description: Propose or contribute a pack for a new language.
+labels: [language-pack]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: e.g. Zig, C#, Haskell
+    validations:
+      required: true
+  - type: textarea
+    id: toolchain
+    attributes:
+      label: Toolchain
+      description: Build tool, test framework, formatter and linter you'd use, and the minimum version.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to write this pack myself, following packs/SPEC.md.
