@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - name: ruff
         run: uvx ruff check . && uvx ruff format --check .
       - name: pyright
@@ -43,7 +43,7 @@ jobs:
         with:
           go-version: stable
       - if: matrix.lang == 'python'
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v7
       - if: matrix.lang == 'typescript'
         uses: oven-sh/setup-bun@v2
       - name: install the coach (vendor mode)
