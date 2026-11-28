@@ -1,0 +1,12 @@
+{
+  "name": "aoc-coach",
+  "owner": { "name": "aoc-harness-base contributors" },
+  "description": "AoC Coach: an Advent of Code tutor for your agent harness",
+  "plugins": [
+    {
+      "name": "aoc-coach",
+      "source": "./",
+      "description": "Hint ladder, old-school guard, reviews, visual breakdowns and language packs for learning through Advent of Code"
+    }
+  ]
+}

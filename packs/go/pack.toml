@@ -1,0 +1,25 @@
+name = "go"
+display = "Go"
+ext = "go"
+
+[toolchain]
+checks = [
+  { cmd = ["go", "version"], min = "1.24", install = "latest stable recommended (any 1.24+ works): https://go.dev/dl/ or brew install go" },
+]
+
+[layout]
+day_dir = "{year}/day{day2}"
+day_detect = '^(?P<year>\d{4})/day(?P<day>\d{2})/main\.go$'
+solution_globs = ["[0-9][0-9][0-9][0-9]/day*/**/*.go"]
+test_globs = ["**/*_test.go"]
+inputs_dir = "inputs"
+gitignore = []
+
+[commands]
+setup = []
+run = "go run ./{year}/day{day2}"
+test = "go test ./{year}/day{day2}"
+bench = "go test -run=^$ -bench=. -benchmem ./{year}/day{day2}"
+lint = "go vet ./..."
+lint_strict = "staticcheck ./...  # optional; rebuild it after Go upgrades: go install honnef.co/go/tools/cmd/staticcheck@latest"
+format = "go fmt ./..."

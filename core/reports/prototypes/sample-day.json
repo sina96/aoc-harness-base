@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "year": 2026,
+    "day": 7,
+    "title": "The Clockwork Greenhouse",
+    "language": "Go",
+    "sample": true,
+    "generated": "2026-11-28"
+  },
+  "parts": [
+    { "part": 1, "state": "solved", "hint_max": 2 },
+    { "part": 2, "state": "in_progress", "hint_max": 0 }
+  ],
+  "understanding": "A walled greenhouse map. I start at S and need to reach E, moving up, down, left or right; # cells block me. Part 1 asks for the fewest moves.",
+  "pipeline": [
+    { "step": "Input", "detail": "Equal-width lines made of # . S E" },
+    { "step": "Parse", "detail": "2D grid of bytes; remember where S and E are" },
+    { "step": "Model", "detail": "Every open cell is a node with up to 4 neighbours" },
+    { "step": "Question", "detail": "Minimum number of moves from S to E" }
+  ],
+  "example": {
+    "kind": "grid",
+    "caption": "Example input, explored outward from S",
+    "rows": [
+      "###########",
+      "#S..#.....#",
+      "#.#.#.###.#",
+      "#.#...#...#",
+      "#.###.#.#.#",
+      "#...#...#E#",
+      "###########"
+    ]
+  },
+  "ladder": {
+    "used": 2,
+    "levels": [
+      { "id": "L0", "name": "Clarify" },
+      { "id": "L1", "name": "Nudge" },
+      { "id": "L2", "name": "Name the technique" },
+      { "id": "L3", "name": "Pseudocode" },
+      { "id": "L4", "name": "Skeleton" },
+      { "id": "L5", "name": "Solution" }
+    ]
+  },
+  "edge_cases": [
+    { "text": "What if E can't be reached?", "checked": true },
+    { "text": "The border is always walls, so there are no bounds checks needed", "checked": true },
+    { "text": "Count moves, not visited cells (off by one)", "checked": false }
+  ],
+  "concepts": [
+    { "name": "Grid parsing", "status": "known" },
+    { "name": "Breadth-first search", "status": "learning" },
+    { "name": "Slice as a FIFO queue", "status": "new" },
+    { "name": "Visited set vs. distance map", "status": "learning" }
+  ],
+  "language_notes": [
+    "bytes.Split(input, []byte(\"\\n\")) gives you a [][]byte grid without copying.",
+    "A slice plus a head index works as a queue; avoid q = q[1:] in hot loops if you also append a lot."
+  ]
+}

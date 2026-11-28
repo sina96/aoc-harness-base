@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AoC Coach: three ways to reach the star</title>
+<!-- Source for assets/tree.gif. Open ?f=N for frame N; ?info=1 puts the frame count in the title.
+     Regenerate with: assets/source/render.sh -->
+<style>
+:root{--bg:#0e1116;--panel:#141922;--ink:#d7dee8;--muted:#6c7889;--rule:#252d3a;--accent:#8ab4ff;--peach:#f5a97f;
+  --leaf:#1b3227;--trunk:#5a4330;--gold:#ffd166;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 var(--mono)}
+body{background:radial-gradient(800px 380px at 50% -30%,#1a2538 0,transparent 70%) no-repeat,var(--bg)}
+.wrap{width:960px;padding:26px 30px 22px}
+.title{margin:0;font-size:12px;color:var(--muted)} .title b{color:var(--accent);font-weight:600}
+h1{margin:2px 0 18px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.trees{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 12px 10px}
+.panel h2{margin:0;font-size:13px;font-weight:600}
+.panel h2 span{color:var(--muted);font-weight:400}
+.grid{position:relative;margin:10px auto 8px;display:grid;grid-template-columns:repeat(15,17px);gap:1px;width:max-content}
+.c{width:17px;height:17px;border-radius:4px;position:relative}
+.c.leaf{background:var(--leaf)}
+.c.trunk{background:var(--trunk)}
+.c.wall{background:repeating-linear-gradient(45deg,#c0392b 0 3px,#e8e3d6 3px 6px);border-radius:3px}
+.c.seen{background:var(--g)}
+.c.front{box-shadow:0 0 0 2px #b9f5cf,0 0 10px #7fe0a6}
+.c.path{background:var(--gold);box-shadow:0 0 8px rgba(255,209,102,.7)}
+.c.orn::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--o);box-shadow:0 0 5px var(--o)}
+.c.path.orn::after{inset:5px}
+.c.star{display:grid;place-items:center;color:#4a4228;font-size:17px;line-height:1}
+.c.star.lit{color:var(--gold);text-shadow:0 0 6px var(--gold),0 0 14px rgba(255,209,102,.8)}
+.c.start{outline:1.5px solid var(--ink);outline-offset:-2px}
+.stats{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.stats b{color:var(--ink);font-weight:600}
+.stats .done{color:var(--gold)}
+.legend{display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="title"><b>~/aoc $</b> coach · day 25</p>
+  <h1>Three ways to reach the star</h1>
+  <div class="trees" id="trees"></div>
+  <div class="legend">
+    <span><i style="background:#3f8f62"></i>explored</span>
+    <span><i style="background:var(--gold)"></i>path to the star</span>
+    <span><i style="background:#f28b82;border-radius:50%"></i>ornament (costs 5 for Dijkstra)</span>
+    <span><i style="background:repeating-linear-gradient(45deg,#c0392b 0 3px,#e8e3d6 3px 6px)"></i>ribbon (blocked)</span>
+  </div>
+</div>
+<script>
+// The map: * star (goal), S start, ^ needles, o ornament, # ribbon (blocked), T trunk, space outside.
+var MAP = [
+  "       *       ",
+  "      ^^o      ",
+  "     ^^^^^     ",
+  "    ^o^#^o^    ",
+  "     ^^^^^     ",
+  "    ^^o^^^^    ",
+  "   ^^^^#^^o^   ",
+  "  ^o^^^^^^^^^  ",
+  "    ^^^^o^^    ",
+  "   ^^o#^^^^^   ",
+  "  ^^^^^^^#o^^  ",
+  " ^o^^^^^^^^^^^ ",
+  "^^^^^o^^^^^o^^^",
+  "      TTT      ",
+  "      TST      "
+];
+var H = MAP.length, W = MAP[0].length;
+var ORN = ["#f28b82", "#8ab4ff", "#f5a97f", "#c9a2ff", "#9bdbb4"];
+function at(y, x) { return y >= 0 && y < H && x >= 0 && x < W ? MAP[y][x] : " "; }
+function open(y, x) { var c = at(y, x); return c !== " " && c !== "#"; }
+function cost(y, x) { return at(y, x) === "o" ? 5 : 1; }
+var S, G;
+for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { if (MAP[y][x] === "S") S = [y, x]; if (MAP[y][x] === "*") G = [y, x]; }
+var DIRS = [[-1, 0], [0, -1], [0, 1], [1, 0]]; // up, left, right, down
+var key = function (p) { return p[0] + "," + p[1]; };
+
+function trace(prev, end) { var path = [], k = key(end); while (k) { path.push(k); k = prev[k]; } return path.reverse(); }
+
+function bfs() {
+  var order = [], prev = {}, seen = {}, q = [S], h = 0; seen[key(S)] = 1; prev[key(S)] = null;
+  while (h < q.length) {
+    var p = q[h++]; order.push(key(p)); if (key(p) === key(G)) break;
+    DIRS.forEach(function (d) { var n = [p[0] + d[0], p[1] + d[1]]; if (open(n[0], n[1]) && !seen[key(n)]) { seen[key(n)] = 1; prev[key(n)] = key(p); q.push(n); } });
+  }
+  return { order: order, path: trace(prev, G) };
+}
+function dfs() {
+  var order = [], prev = {}, seen = {}, st = [S]; prev[key(S)] = null;
+  while (st.length) {
+    var p = st.pop(); if (seen[key(p)]) continue; seen[key(p)] = 1; order.push(key(p)); if (key(p) === key(G)) break;
+    // try right, then up, then left, then down: the search wanders deep along one branch before backtracking
+    [[0, 1], [-1, 0], [0, -1], [1, 0]].reverse().forEach(function (d) { var n = [p[0] + d[0], p[1] + d[1]]; if (open(n[0], n[1]) && !seen[key(n)]) { prev[key(n)] = key(p); st.push(n); } });
+  }
+  return { order: order, path: trace(prev, G) };
+}
+function dijkstra() {
+  var order = [], prev = {}, dist = {}, done = {}; dist[key(S)] = 0; prev[key(S)] = null; var pq = [[0, S]];
+  while (pq.length) {
+    pq.sort(function (a, b) { return a[0] - b[0]; }); var top = pq.shift(), p = top[1];
+    if (done[key(p)]) continue; done[key(p)] = 1; order.push(key(p)); if (key(p) === key(G)) break;
+    DIRS.forEach(function (d) { var n = [p[0] + d[0], p[1] + d[1]]; if (!open(n[0], n[1])) return;
+      var nd = dist[key(p)] + cost(n[0], n[1]); if (dist[key(n)] === undefined || nd < dist[key(n)]) { dist[key(n)] = nd; prev[key(n)] = key(p); pq.push([nd, n]); } });
+  }
+  return { order: order, path: trace(prev, G) };
+}
+function pathCost(path) { var t = 0; path.slice(1).forEach(function (k) { var a = k.split(","); t += cost(+a[0], +a[1]); }); return t; }
+
+var RUNS = [
+  { name: "BFS", note: "layer by layer", r: bfs() },
+  { name: "DFS", note: "dives deep first", r: dfs() },
+  { name: "Dijkstra", note: "ornaments cost 5", r: dijkstra() }
+];
+var PER_FRAME = 4;
+var exploreFrames = Math.max.apply(null, RUNS.map(function (x) { return Math.ceil(x.r.order.length / PER_FRAME); }));
+var pathFrames = Math.ceil(Math.max.apply(null, RUNS.map(function (x) { return x.r.path.length; })) / 2);
+var TOTAL = exploreFrames + pathFrames + 1;
+
+var params = new URLSearchParams(location.search);
+if (params.get("info")) document.title = String(TOTAL);
+var f = Math.min(Number(params.get("f") || TOTAL - 1), TOTAL - 1);
+
+var host = document.getElementById("trees");
+RUNS.forEach(function (run) {
+  var r = run.r, n = Math.min(r.order.length, f * PER_FRAME);
+  var finished = n >= r.order.length;
+  var shown = finished ? Math.min(r.path.length, Math.max(0, (f - Math.ceil(r.order.length / PER_FRAME)) * 2)) : 0;
+  var rank = {}; r.order.slice(0, n).forEach(function (k, i) { rank[k] = i; });
+  var front = {}; r.order.slice(Math.max(0, n - PER_FRAME), n).forEach(function (k) { front[k] = 1; });
+  var onPath = {}; r.path.slice(0, shown).forEach(function (k) { onPath[k] = 1; });
+  var lit = shown >= r.path.length && finished;
+  var panel = document.createElement("div"); panel.className = "panel";
+  panel.innerHTML = '<h2>' + run.name + ' <span>· ' + run.note + '</span></h2>';
+  var grid = document.createElement("div"); grid.className = "grid";
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    var ch = MAP[y][x], k = y + "," + x, c = document.createElement("div");
+    c.className = "c";
+    if (ch === " ") { grid.appendChild(c); continue; }
+    if (ch === "*") { c.className += " star" + (lit ? " lit" : ""); c.textContent = "★"; grid.appendChild(c); continue; }
+    c.className += ch === "#" ? " wall" : (ch === "T" || ch === "S") ? " trunk" : " leaf";
+    if (ch === "S") c.className += " start";
+    if (rank[k] !== undefined && ch !== "#") {
+      var t = rank[k] / Math.max(1, r.order.length);
+      c.className += " seen";
+      c.style.setProperty("--g", "hsl(" + (148 - t * 18) + "," + (42 + t * 10) + "%," + (26 + t * 16) + "%)");
+    }
+    if (front[k] && !finished) c.className += " front";
+    if (onPath[k]) c.className += " path";
+    if (ch === "o") { c.className += " orn"; c.style.setProperty("--o", ORN[(y * 7 + x * 3) % ORN.length]); }
+    grid.appendChild(c);
+  }
+  panel.appendChild(grid);
+  var stats = document.createElement("div"); stats.className = "stats";
+  var right = lit ? '<span class="done">★ ' + (r.path.length - 1) + " moves · cost " + pathCost(r.path) + "</span>"
+    : finished ? "<span>found it</span>" : "<span>searching…</span>";
+  stats.innerHTML = "<span>explored <b>" + n + "</b></span>" + right;
+  panel.appendChild(stats);
+  host.appendChild(panel);
+});
+</script>
+</body>
+</html>

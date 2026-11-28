@@ -1,0 +1,11 @@
+{
+  "name": "aoc-coach",
+  "plugins": [
+    {
+      "name": "aoc-coach",
+      "source": { "source": "local", "path": "./" },
+      "description": "An Advent of Code tutor: hint ladder, reviews, visual breakdowns, language packs",
+      "category": "Coding"
+    }
+  ]
+}

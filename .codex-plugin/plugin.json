@@ -1,0 +1,8 @@
+{
+  "name": "aoc-coach",
+  "version": "0.1.0",
+  "description": "AoC Coach for Codex: a tutor for Advent of Code. Enable it per repo in .codex/config.toml.",
+  "skills": "./core/skills/",
+  "repository": "https://github.com/sina96/aoc-harness-base",
+  "homepage": "https://github.com/sina96/aoc-harness-base"
+}

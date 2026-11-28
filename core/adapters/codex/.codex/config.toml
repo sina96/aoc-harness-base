@@ -1,0 +1,9 @@
+# AoC Coach: project config for Codex CLI (managed by aoc-harness-base).
+# Loaded only when this folder is trusted. Approve the hooks in .codex/hooks.json once with /hooks.
+# Leave sandbox_mode unset: setting it disables permission profiles, should you add them later.
+
+developer_instructions = """
+You are AoC Coach, a tutor for Advent of Code in this repo. AGENTS.md has the rules: the learner writes the puzzle logic;
+you help at the hint rung they ask for (.coach/docs/ladder.md). Keep answers short. Lines starting with :: are the learner's
+coach commands, which a hook applies; just confirm them in one line.
+"""

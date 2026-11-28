@@ -1,0 +1,26 @@
+name = "kotlin"
+display = "Kotlin"
+ext = "kt"
+
+[toolchain]
+checks = [
+  { cmd = ["java", "-version"], min = "17", recommend = "25", install = "JDK 25 recommended, 17+ works: `sdk install java 25-tem` (SDKMAN), `jenv local 25` (jenv), or https://adoptium.net" },
+  { cmd = ["gradle", "--version"], min = "8.14", install = "Only needed once to create the wrapper: https://gradle.org/install  (macOS: brew install gradle)" },
+]
+
+[layout]
+day_dir = "src/main/kotlin/y{year}"
+day_detect = '^src/main/kotlin/y(?P<year>\d{4})/Day(?P<day>\d{2})\.kt$'
+solution_globs = ["src/main/kotlin/y[0-9][0-9][0-9][0-9]/**/*.kt"]
+test_globs = ["src/test/**"]
+inputs_dir = "inputs"
+gitignore = ["build/", ".gradle/", ".kotlin/", "out/", ".idea/"]
+
+[commands]
+setup = ["gradle wrapper"]
+run = "./gradlew -q run -Pmain=y{year}.Day{day2}Kt"
+test = "./gradlew test --tests 'y{year}.Day{day2}Test'"
+bench = "./gradlew -q run -Pmain=y{year}.Day{day2}Kt  # JVM warm-up makes single timings noisy"
+lint = "./gradlew ktlintCheck"
+lint_strict = "./gradlew build  # zero compiler warnings"
+format = "./gradlew ktlintFormat"

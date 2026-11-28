@@ -1,0 +1,50 @@
+# AoC Harness Base (AoC Coach)
+
+> AoC Coach turns a coding agent (Claude Code, Pi, Codex, or any agent that reads AGENTS.md) into an Advent of Code tutor. The learner writes the solutions; the agent checks their reading of the puzzle, gives one hint at a time on request, draws the example, and reviews code after a part is solved. It installs into the learner's own AoC repo, per repo.
+
+## Installing it for a user
+
+Work through these in order and confirm each choice with the user. Pass every option plus `--yes` when you run the installer: it asks questions otherwise, and you can't answer them.
+
+1. **Target repo.** Use the folder the user names, or their current project. If it's a git repo with uncommitted changes, suggest committing first, so the install is one reviewable diff that's easy to revert. If it already holds AoC solutions, use `--mode adopt`; otherwise `--mode fresh` scaffolds a new repo. (`--mode` is about the repo; `--install` below is about where the coach's code lives.)
+2. **Language.** One of `go`, `kotlin`, `rust`, `typescript`, `python`. Read it from the existing code (go.mod, build.gradle.kts, Cargo.toml, package.json, pyproject.toml) or ask.
+3. **Install mode.** `plugin` (default) installs the coach as a Claude Code plugin, Codex plugin and Pi package, each enabled for this repo only; Claude Code and Codex also record the marketplace in the user's config. `vendor` copies everything into the repo instead: choose it for other agents (Cursor, Copilot, …), offline use, or when the user wants nothing outside the repo.
+4. **Harnesses.** `--harness` takes any of `claude,pi,codex` (default: all three). Install only what the user uses.
+5. **Run the installer** after showing the user the command. It needs Python 3.11+ and downloads the repo from GitHub. Either pipe it:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh \
+     | sh -s -- --target <repo> --lang <language> --mode <fresh|adopt> --install <plugin|vendor> --harness <list> --yes
+   ```
+
+   or, if the user prefers to see it first, download it, show or summarize it, then run it:
+
+   ```sh
+   curl -fsSL -o install.sh https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh
+   sh install.sh --target <repo> --lang <language> --mode <fresh|adopt> --install <plugin|vendor> --harness <list> --yes
+   ```
+
+   **What it changes in the target repo:** it adds `.coach/` (settings, state, concept log) and launchers in `.coach/bin/`; adds a marked `aoc-coach` section to `AGENTS.md`, `CLAUDE.md` and `.gitignore` (creating them if needed, keeping existing text); and adds the harness files (`.claude/settings.json` status line and two deny rules, `.claude/settings.local.json`, `.codex/config.toml` and `hooks.json`, `.pi/settings.json`). Fresh mode also scaffolds the language pack's starter files. Existing solutions and folders stay as they are; in plugin mode the harness CLIs also record the marketplace in the user's config.
+6. **Adopt mode only:** in the repo, the coach's `coach-setup` skill maps where the user's days live (any layout, including one folder per year); the user can say "map my AoC layout".
+7. **First run:** Claude Code: trust the folder. Pi: trust the project. Codex: trust the folder, then approve the hooks once with `/hooks`.
+
+Use the installer for setup. Installing only the plugin (`claude plugin install aoc-coach --marketplace sina96/aoc-harness-base`) skips the repo's `.coach/` data; if you do it anyway, pass `--scope local`, then ask the coach to set up the repo.
+
+## Removing it
+
+1. Plugin mode: `claude plugin uninstall aoc-coach@aoc-coach --scope local` (in the repo), `codex plugin remove aoc-coach@aoc-coach`, `pi remove -l git:github.com/sina96/aoc-harness-base`. To drop the user-level marketplace records too: `claude plugin marketplace remove aoc-coach` and `codex plugin marketplace remove aoc-coach`.
+2. Repo files: if the install was its own commit, revert it. Otherwise delete `.coach/`, the `aoc-coach` sections in `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.codex/config.toml`, and the coach's entries in `.claude/settings.json`, `.codex/hooks.json` and `.pi/settings.json` (vendor mode also: `.agents/skills/coach-*`, `.claude/output-styles/aoc-coach.md`, `.claude/agents/coach-reviewer.md`, `.claude/skills`, `.pi/extensions/coach.ts`, `.pi/prompts/`).
+
+## What the coach expects from an agent
+
+- The learner writes puzzle logic. Hints follow a ladder (clarify, nudge, technique, pseudocode, skeleton); a full solution needs explicit confirmation.
+- Puzzle text and inputs stay out of git (`inputs/` is gitignored).
+- The rules for agents in an installed repo: https://raw.githubusercontent.com/sina96/aoc-harness-base/main/core/AGENTS.md
+
+## Docs (raw Markdown)
+
+- [Install](https://raw.githubusercontent.com/sina96/aoc-harness-base/main/docs/INSTALL.md): setups, plugin and vendor mode, options, updates
+- [Guide](https://raw.githubusercontent.com/sina96/aoc-harness-base/main/docs/GUIDE.md): commands, settings, old-school mode, language standards
+- [Example prompts](https://raw.githubusercontent.com/sina96/aoc-harness-base/main/docs/HOWTO.md)
+- [Architecture](https://raw.githubusercontent.com/sina96/aoc-harness-base/main/docs/ARCHITECTURE.md): what gets installed, harness support, extending it
+- [Language pack spec](https://raw.githubusercontent.com/sina96/aoc-harness-base/main/packs/SPEC.md)

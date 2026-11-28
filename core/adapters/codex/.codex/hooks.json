@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.coach/bin/coach.py\" session-start --harness codex" }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.coach/bin/coach.py\" prompt --harness codex" }] }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write|Bash",
+        "hooks": [{ "type": "command", "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.coach/bin/guard.py\" --harness codex" }]
+      }
+    ]
+  }
+}

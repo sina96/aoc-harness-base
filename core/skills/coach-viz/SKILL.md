@@ -1,0 +1,27 @@
+---
+name: coach-viz
+description: Visualize an AoC puzzle or the learner's progress. Use when the learner asks to see, draw, diagram or visualize a puzzle, grid, graph, ranges or recursion, or asks for an HTML breakdown or progress page or report.
+---
+
+# Visualize
+
+**Draw from the example input** or a tiny made-up case; the learner's real input stays private. Show structure up to the hint rung reached. Below L2, draw the shape of the problem, such as the grid and its walls; technique views like a BFS frontier start at L2.
+
+## Inline (default, cheap)
+Pick by shape. `.coach/pack/viz.md` has language-specific print helpers.
+- **Grid / simulation step**: a fenced text block, one row per line, with a legend. For a few steps, show them side by side.
+- **Graph / state machine / recursion tree**: a Mermaid block (`flowchart LR`, `stateDiagram-v2`); keep it to 15 nodes or fewer.
+- **Ranges / intervals**: an aligned number line in a text block, or a Markdown table.
+- **Pipeline**: input → parse → model → question, as four short lines.
+
+## HTML pages (on request)
+Both are self-contained and offline, in the theme from `.coach/config.toml` (`terminal` by default; `blueprint`, `editorial`, or the learner's own `.coach/theme.css`).
+
+**Day breakdown**: write the data, then render it.
+1. Write `.coach/reports/day-<year>-<DD>.json` following `.coach/lib/reports/prototypes/sample-day.json` (keys: `meta`, `parts`, `understanding` in the learner's own words from the chat or notes, `pipeline`, `example` with `kind: "grid"` and `rows`, `ladder.used`, `edge_cases`, `concepts`, `language_notes`). Set `meta.sample` to false.
+2. `python3 .coach/bin/coach.py report day .coach/reports/day-<year>-<DD>.json`
+3. Give the path of the HTML file it prints. The grid view animates a BFS-style flood from `S`. For non-grid puzzles, leave out `example`, and the page shows the rest.
+
+**Progress page**: `python3 .coach/bin/coach.py report progress`. It's built from state, the day folders on disk and `concepts.md`, and covers other language repos if the global profile is on.
+
+Done when the learner has the picture (inline) or the file path (HTML).

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!inputs",
+      "!node_modules",
+      "!.coach",
+      "!.agents",
+      "!.claude",
+      "!.codex",
+      "!.pi",
+      "!**/*.md"
+    ]
+  }
+}

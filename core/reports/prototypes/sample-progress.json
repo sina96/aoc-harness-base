@@ -1,0 +1,9 @@
+{
+ "meta": {"title": "Advent of Code — progress", "generated": "2026-11-28", "languages": ["go", "kotlin", "rust"]},
+ "repos": [
+  {"label": "go", "days": {"2026/01": {"hints": {}, "solved": {"1": "x", "2": "x"}}, "2026/02": {"hints": {"2": 1}, "solved": {"1": "x", "2": "x"}}, "2026/03": {"hints": {"1": 2}, "solved": {"1": "x"}}, "2026/04": {"on_disk": true}, "2025/01": {"on_disk": true}, "2025/02": {"on_disk": true}}},
+  {"label": "kotlin", "days": {"2026/01": {"hints": {"1": 0}, "solved": {"1": "x", "2": "x"}}, "2026/02": {"hints": {"1": 3}, "solved": {"1": "x"}}}},
+  {"label": "rust", "days": {"2026/01": {"hints": {"1": 2, "2": 4}, "solved": {"1": "x", "2": "x"}}}}
+ ],
+ "concepts": [{"name": "Grid parsing", "status": "known"}, {"name": "BFS", "status": "learning"}, {"name": "Memoization", "status": "new"}, {"name": "Interval merging", "status": "known"}]
+}

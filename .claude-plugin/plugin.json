@@ -1,0 +1,23 @@
+{
+  "name": "aoc-coach",
+  "description": "AoC Coach for Claude Code: a tutor for Advent of Code. Enable it per repo with --scope local.",
+  "author": {
+    "name": "aoc-harness-base contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "advent-of-code",
+    "tutor",
+    "learning"
+  ],
+  "skills": [
+    "./core/skills/"
+  ],
+  "agents": [
+    "./core/adapters/claude/agents/coach-reviewer.md"
+  ],
+  "outputStyles": "./core/adapters/claude/output-styles/",
+  "hooks": "./core/adapters/claude/plugin-hooks.json",
+  "repository": "https://github.com/sina96/aoc-harness-base",
+  "homepage": "https://github.com/sina96/aoc-harness-base"
+}

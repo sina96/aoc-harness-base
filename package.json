@@ -1,0 +1,19 @@
+{
+  "name": "aoc-coach",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AoC Coach for Pi: an Advent of Code tutor. Install per project with `pi install -l`.",
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "core/adapters/pi/.pi/extensions/coach.ts"
+    ],
+    "skills": [
+      "core/skills"
+    ],
+    "prompts": [
+      "core/adapters/pi/.pi/prompts"
+    ]
+  },
+  "repository": "https://github.com/sina96/aoc-harness-base"
+}

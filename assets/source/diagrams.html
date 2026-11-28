@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AoC Coach — README diagrams</title>
+<!-- Source for assets/diagram-*.png. Regenerate with: assets/source/render.sh
+     Open with ?d=day | ladder | install to show a single diagram (that's what the renderer does). -->
+<style>
+:root{
+  --bg:#0e1116; --panel:#141922; --panel2:#10141b; --ink:#d7dee8; --muted:#6c7889; --rule:#252d3a;
+  --accent:#8ab4ff; --peach:#f5a97f; --ok:#9bdbb4; --red:#f28b82;
+  --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono)}
+body{background:radial-gradient(900px 400px at 85% -20%,#18233a 0,transparent 60%) no-repeat,var(--bg)}
+.diagram{width:960px;padding:36px 40px 40px;display:none}
+body:not([data-d]) .diagram{display:block;border-bottom:1px dashed var(--rule)}
+body[data-d=day] #day, body[data-d=ladder] #ladder, body[data-d=install] #install, body[data-d=setup] #setup{display:block}
+.title{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.title b{color:var(--accent);font-weight:600}
+h2{margin:0 0 26px;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:12px}
+
+/* ---------- day ---------- */
+.phases{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:stretch}
+.phase{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.phase__head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.phase__head b{color:var(--ink);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:12px 0 0 var(--rule),24px 0 0 var(--rule);margin-right:26px}
+.steps{padding:14px;display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:12px;border:1px solid var(--rule);border-radius:9px;background:var(--panel2)}
+.step__i{font-size:18px;line-height:1.2}
+.step__t{font-weight:600}
+.step__d{color:var(--muted);font-size:12px;line-height:1.45}
+.step--hl{border-color:color-mix(in srgb,var(--peach),transparent 40%)}
+.step--hl .step__t{color:var(--peach)}
+.arrow{display:grid;place-items:center;color:var(--accent);font-size:20px}
+.foot{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+.foot b{color:var(--peach);font-weight:600}
+
+/* ---------- ladder (a staircase) ---------- */
+.stairs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:330px}
+.rung{border-radius:10px;padding:12px;border:1px solid;display:flex;flex-direction:column;gap:4px}
+.rung__id{font-size:12px;opacity:.85}
+.rung__n{font-weight:700;font-size:15px}
+.rung__d{font-size:11.5px;line-height:1.4;color:var(--ink);opacity:.75}
+.free{background:color-mix(in srgb,var(--ok) 13%,var(--panel));border-color:color-mix(in srgb,var(--ok),transparent 45%)}
+.free .rung__id,.free .rung__n{color:var(--ok)}
+.gate{background:color-mix(in srgb,var(--peach) 13%,var(--panel));border-color:color-mix(in srgb,var(--peach),transparent 45%)}
+.gate .rung__id,.gate .rung__n{color:var(--peach)}
+.last{background:color-mix(in srgb,var(--red) 12%,var(--panel));border-color:color-mix(in srgb,var(--red),transparent 40%);border-style:dashed}
+.last .rung__id,.last .rung__n{color:var(--red)}
+.h0{height:128px}.h1{height:150px}.h2{height:190px}.h3{height:230px}.h4{height:270px}.h5{height:310px}
+.tiers{display:grid;grid-template-columns:3fr 2fr 1fr;gap:10px;margin-top:12px;font-size:12px}
+.tier{border-top:2px solid;padding-top:8px;text-align:center}
+.tier.free-t{border-color:var(--ok);color:var(--ok)}
+.tier.gate-t{border-color:var(--peach);color:var(--peach)}
+.tier.last-t{border-color:var(--red);color:var(--red)}
+.climb{position:absolute;color:var(--muted);font-size:12px}
+
+/* ---------- install ---------- */
+.flow{display:grid;grid-template-columns:170px 30px minmax(0,1fr) 30px 210px;align-items:center}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.box h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:500}
+.cmd{font-size:15px;color:var(--accent);font-weight:600}
+.tree{margin:0;font-size:12px;line-height:1.75;white-space:pre;color:var(--ink)}
+.tree .c{color:var(--muted)}
+.tree .k{color:var(--accent)}
+.h{display:flex;flex-direction:column;gap:8px}
+.harness{padding:10px 12px;border:1px solid var(--rule);border-radius:9px;background:var(--panel2)}
+.harness b{display:block;font-weight:600}
+.harness span{color:var(--muted);font-size:12px}
+.harness.dim{border-style:dashed}
+
+/* ---------- setup ---------- */
+.setups{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card__head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.card__head b{color:var(--ink);font-weight:600}
+.card__body{padding:14px;display:flex;flex-direction:column;gap:12px}
+.term{background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.6;white-space:pre;color:var(--ink)}
+.term .p{color:var(--accent)} .term .f{color:var(--peach)}
+.tree2{margin:0;font-size:12px;line-height:1.7;white-space:pre}
+.tree2 .c{color:var(--muted)} .tree2 .n{color:var(--ok)} .tree2 .y{color:var(--ink)} .tree2 .k{color:var(--accent)}
+.then{font-size:12px;color:var(--muted)} .then b{color:var(--peach);font-weight:600}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.mode{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--panel2);font-size:12px;line-height:1.55;color:var(--muted)}
+.mode b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}
+.mode.def{border-color:color-mix(in srgb,var(--accent),transparent 50%)}
+.mode .tag{color:var(--accent);font-size:11px;margin-left:6px}
+</style>
+</head>
+<body>
+
+<!-- ================= A day with the coach ================= -->
+<section class="diagram" id="day">
+  <p class="title"><b>~/aoc $</b> coach · how a day goes</p>
+  <h2>A day with the coach</h2>
+  <div class="phases">
+    <div class="phase">
+      <div class="phase__head"><span class="dot"></span><b>① Understand</b></div>
+      <div class="steps">
+        <div class="step"><span class="step__i">📋</span><div><div class="step__t">Paste the puzzle</div><div class="step__d">text, link and input; files are scaffolded for you</div></div></div>
+        <div class="step"><span class="step__i">🗣️</span><div><div class="step__t">Explain it back</div><div class="step__d">the coach checks your reading and points out edge cases</div></div></div>
+      </div>
+    </div>
+    <div class="arrow">›</div>
+    <div class="phase">
+      <div class="phase__head"><span class="dot"></span><b>② Solve</b></div>
+      <div class="steps">
+        <div class="step"><span class="step__i">⌨️</span><div><div class="step__t">You write the code</div><div class="step__d">language questions are answered directly, anytime</div></div></div>
+        <div class="step step--hl"><span class="step__i">🪜</span><div><div class="step__t">Stuck? One rung</div><div class="step__d">nudge → technique → pseudocode → skeleton</div></div></div>
+      </div>
+    </div>
+    <div class="arrow">›</div>
+    <div class="phase">
+      <div class="phase__head"><span class="dot"></span><b>③ Learn</b></div>
+      <div class="steps">
+        <div class="step"><span class="step__i">🔍</span><div><div class="step__t">Quick review</div><div class="step__d">idioms, language standards, complexity</div></div></div>
+        <div class="step"><span class="step__i">📈</span><div><div class="step__t">Concept log</div><div class="step__d">the coach proposes updates; you approve them</div></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">You decide how much help you get. <b>Being stuck is part of the puzzle.</b></p>
+</section>
+
+<!-- ================= The hint ladder ================= -->
+<section class="diagram" id="ladder">
+  <p class="title"><b>~/aoc $</b> coach · hint ladder</p>
+  <h2>The hint ladder: one step at a time</h2>
+  <div class="stairs">
+    <div class="rung free h0"><span class="rung__id">L0</span><span class="rung__n">Clarify</span><span class="rung__d">check your reading, edge cases</span></div>
+    <div class="rung free h1"><span class="rung__id">L1</span><span class="rung__n">Nudge</span><span class="rung__d">one question that points the way</span></div>
+    <div class="rung free h2"><span class="rung__id">L2</span><span class="rung__n">Technique</span><span class="rung__d">name it, and why it fits</span></div>
+    <div class="rung gate h3"><span class="rung__id">L3</span><span class="rung__n">Pseudocode</span><span class="rung__d">subgoals, or steps to put in order</span></div>
+    <div class="rung gate h4"><span class="rung__id">L4</span><span class="rung__n">Skeleton</span><span class="rung__d">your language, logic left as TODO(human)</span></div>
+    <div class="rung last h5"><span class="rung__id">L5</span><span class="rung__n">Solution</span><span class="rung__d">last resort: confirm first, then a walkthrough and a check question</span></div>
+  </div>
+  <div class="tiers">
+    <div class="tier free-t">always available</div>
+    <div class="tier gate-t">after you share an attempt</div>
+    <div class="tier last-t">last resort</div>
+  </div>
+</section>
+
+<!-- ================= What gets installed ================= -->
+<section class="diagram" id="install">
+  <p class="title"><b>~/aoc $</b> coach · install</p>
+  <h2>What gets installed</h2>
+  <div class="flow">
+    <div class="box"><h3>aoc-harness-base</h3><div class="cmd">./install.sh</div><div class="sub" style="margin-top:8px">fresh repo or existing one · re-run to update</div></div>
+    <div class="arrow">›</div>
+    <div class="box"><h3>your AoC repo</h3>
+<pre class="tree"><span class="k">AGENTS.md</span>          <span class="c"># coach rules</span>
+<span class="k">.agents/skills/</span>    <span class="c"># coach-* skills</span>
+<span class="k">.coach/</span>            <span class="c"># settings, log</span>
+  bin/ pack/ config.toml
+<span class="k">.claude .pi .codex</span> <span class="c"># adapters</span>
+<span class="k">inputs/</span>            <span class="c"># gitignored</span></pre>
+    </div>
+    <div class="arrow">›</div>
+    <div class="h">
+      <div class="harness"><b>Claude Code</b><span>hooks · style · status</span></div>
+      <div class="harness"><b>Pi</b><span>extension · /coach · status</span></div>
+      <div class="harness"><b>Codex</b><span>hooks</span></div>
+      <div class="harness dim"><b>Cursor, Copilot, …</b><span>AGENTS.md + skills</span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= Choose your setup ================= -->
+<section class="diagram" id="setup">
+  <p class="title"><b>~/aoc $</b> coach · setup</p>
+  <h2>Choose your setup</h2>
+  <div class="setups">
+    <div class="card">
+      <div class="card__head"><span class="dot"></span><b>A new AoC repo</b></div>
+      <div class="card__body">
+<div class="term"><span class="p">$</span> curl -fsSL …/install.sh | sh -s -- \
+    --target <span class="f">~/code/aoc-go</span> --lang <span class="f">go</span></div>
+<pre class="tree2"><span class="y">aoc-go/</span>
+├── <span class="n">go.mod</span>            <span class="c"># from the Go pack</span>
+├── <span class="n">aoc/input.go</span>      <span class="c"># input helpers</span>
+├── <span class="k">AGENTS.md</span>         <span class="c"># coach rules</span>
+├── <span class="k">.coach/</span>           <span class="c"># your settings + log</span>
+└── <span class="k">inputs/</span>           <span class="c"># gitignored</span></pre>
+        <p class="then">Then open your agent and say <b>"day 1"</b>.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card__head"><span class="dot"></span><b>An existing AoC repo</b></div>
+      <div class="card__body">
+<div class="term"><span class="p">$</span> curl -fsSL …/install.sh | sh -s -- \
+    --target <span class="f">~/code/aoc</span> --lang <span class="f">rust</span> --mode <span class="f">adopt</span></div>
+<pre class="tree2"><span class="y">aoc/</span>
+├── <span class="y">2024/ 2025/</span>       <span class="c"># your code, kept as is</span>
+├── <span class="y">Cargo.toml</span>        <span class="c"># kept as is</span>
+├── <span class="k">AGENTS.md</span>         <span class="c"># coach section merged in</span>
+├── <span class="k">.coach/</span>           <span class="c"># your settings + log</span>
+└── <span class="k">inputs/</span>           <span class="c"># gitignored</span></pre>
+        <p class="then">Then open your agent and say <b>"map my AoC layout"</b>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="modes">
+    <div class="mode def"><b>Plugin mode <span class="tag">default</span></b>The coach's code comes from a Claude Code, Codex or Pi plugin, enabled for this repo only, and updates through your harness.</div>
+    <div class="mode"><b>Vendor mode <span class="tag">--install vendor</span></b>The coach's code is copied into the repo. For other agents, offline use, or a setup that stays frozen.</div>
+  </div>
+</section>
+
+<script>
+  var d = new URLSearchParams(location.search).get("d");
+  if (d) document.body.setAttribute("data-d", d);
+</script>
+</body>
+</html>

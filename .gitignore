@@ -1,0 +1,28 @@
+# Python tooling
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.venv/
+.pytest_cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local agent settings (personal; never shared)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Installer backups and scratch work
+*.coach-bak
+scratch/
+
+# Anything that looks like AoC puzzle input (AoC asks people not to redistribute inputs)
+inputs/
+
+# Rendered README images live on the `assets` branch (assets/source/publish.sh), so plugin
+# and installer downloads of main stay small. The HTML sources in assets/source/ stay on main.
+/assets/*.png
+/assets/*.gif

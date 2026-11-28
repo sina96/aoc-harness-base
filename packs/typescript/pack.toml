@@ -1,0 +1,25 @@
+name = "typescript"
+display = "TypeScript"
+ext = "ts"
+
+[toolchain]
+checks = [
+  { cmd = ["bun", "--version"], min = "1.2", install = "latest stable recommended (any 1.2+ works): bun upgrade, or https://bun.sh. pnpm + tsx also works: record it in [coach] tools" },
+]
+
+[layout]
+day_dir = "{year}/day{day2}"
+day_detect = '^(?P<year>\d{4})/day(?P<day>\d{2})/index\.ts$'
+solution_globs = ["[0-9][0-9][0-9][0-9]/day*/**/*.ts"]
+test_globs = ["**/*.test.ts"]
+inputs_dir = "inputs"
+gitignore = ["node_modules/"]
+
+[commands]
+setup = ["bun install"]
+run = "bun {year}/day{day2}/index.ts"
+test = "bun test {year}/day{day2}"
+bench = "bun {year}/day{day2}/index.ts --time"
+lint = "bunx tsc --noEmit"
+lint_strict = "bunx @biomejs/biome lint ."
+format = "bunx @biomejs/biome format --write ."

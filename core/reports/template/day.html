@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+/* ---- base (shared by every theme) ---- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--body-size,16px)/1.55 var(--font-body);}
+h1,h2,h3{margin:0;font-weight:inherit}
+ol,ul{margin:0;padding:0;list-style:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.page{max-width:var(--page-max,1120px);margin:0 auto;padding:var(--page-pad,40px 24px 64px)}
+.grid-viz{display:grid;gap:var(--cell-gap,2px);width:max-content;max-width:100%}
+.cell{width:var(--cell,30px);height:var(--cell,30px);display:grid;place-items:center;font:600 11px/1 var(--font-mono);transition:background .18s,color .18s}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.controls input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.controls button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+/* ---- theme ---- */
+{{THEME_CSS}}
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+<script id="coach-data" type="application/json">{{DATA_JSON}}</script>
+<script>
+{{RENDER_JS}}
+</script>
+</body>
+</html>

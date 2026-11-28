@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advent of Code — progress</title>
+<style>
+/* ---- base (shared by every theme) ---- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--body-size,16px)/1.55 var(--font-body);}
+h1,h2,h3{margin:0;font-weight:inherit}
+ol,ul{margin:0;padding:0;list-style:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.page{max-width:var(--page-max,1120px);margin:0 auto;padding:var(--page-pad,40px 24px 64px)}
+.grid-viz{display:grid;gap:var(--cell-gap,2px);width:max-content;max-width:100%}
+.cell{width:var(--cell,30px);height:var(--cell,30px);display:grid;place-items:center;font:600 11px/1 var(--font-mono);transition:background .18s,color .18s}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.controls input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.controls button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0}
+.stat{margin:0}.stat__label{font:12px/1.3 var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat__value{margin:4px 0 0;font:600 34px/1 var(--font-display);color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.cal__day{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--rule);min-height:58px;opacity:.55}
+.cal__day.is-active{opacity:1}
+.cal__n{font:600 12px/1 var(--font-mono);color:var(--muted)}
+.cal__marks{display:flex;gap:4px;flex-wrap:wrap}
+.cal__mark{position:relative;width:16px;height:16px;border:1px solid var(--rule)}
+.cal__mark--both{background:var(--accent);border-color:var(--accent)}
+.cal__mark--one{background:linear-gradient(135deg,var(--accent) 50%,transparent 50%);border-color:var(--accent)}
+.cal__mark--touched{border-style:dashed;border-color:var(--accent)}
+.cal__mark[data-rung]:not([data-rung=none])::after{content:"";position:absolute;right:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--accent-2)}
+.cal-legend::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border:1px solid var(--accent)}
+.cal-legend--both::before{background:var(--accent)}
+.cal-legend--one::before{background:linear-gradient(135deg,var(--accent) 50%,transparent 50%)}
+.cal-legend--touched::before{border-style:dashed}
+.cal-legend--hint::before{width:6px;height:6px;border-radius:50%;border:0;background:var(--accent-2)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:42px 1fr 28px;gap:8px;align-items:center;font:12px var(--font-mono)}
+.bar__id{color:var(--muted)}.bar__n{text-align:right}
+.bar__track{height:10px;border:1px solid var(--rule);position:relative}
+.bar__fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+@media (max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+/* ---- theme ---- */
+/* Blueprint — technical drawing on cyanotype paper. */
+:root{
+  --bg:#123f6b; --ink:#e9f2ff; --muted:#9fbde0; --rule:rgba(233,242,255,.55); --faint:rgba(233,242,255,.14);
+  --accent:#ffcf5a; --accent-2:#ff8a5c;
+  --font-body:"Avenir Next","Avenir","Segoe UI",system-ui,sans-serif;
+  --font-display:"Avenir Next Condensed","DIN Condensed","Arial Narrow",sans-serif;
+  --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+  --cell:32px; --cell-gap:0px; --page-max:1180px;
+}
+body{
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(var(--faint) 1px,transparent 1px),
+    linear-gradient(90deg,var(--faint) 1px,transparent 1px),
+    linear-gradient(rgba(233,242,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(233,242,255,.06) 1px,transparent 1px);
+  background-size:96px 96px,96px 96px,16px 16px,16px 16px;
+  letter-spacing:.01em;
+}
+.page{position:relative}
+.page::before{content:"";position:absolute;inset:16px 8px;border:1.5px solid var(--rule);pointer-events:none}
+.page::after{content:"";position:absolute;inset:22px 14px;border:.5px solid var(--faint);pointer-events:none}
+
+/* title block, like the corner of an engineering sheet */
+.masthead{display:grid;grid-template-columns:1fr auto;gap:0;border:1.5px solid var(--rule);margin:8px 0 36px}
+.eyebrow{grid-column:1/-1;margin:0;padding:8px 14px;border-bottom:1px solid var(--rule);font:600 12px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.title{padding:18px 14px 20px;font:700 clamp(30px,5vw,54px)/1 var(--font-display);text-transform:uppercase;letter-spacing:.04em}
+.meta{display:flex;flex-direction:column;justify-content:stretch;border-left:1px solid var(--rule);min-width:240px}
+.chip{display:block;padding:8px 14px;border-bottom:1px solid var(--rule);font:600 12px/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+.chip--lang::before{content:"LANG  ";color:var(--muted)}
+.chip--sample{color:var(--accent)}
+.parts{display:flex;flex:1}
+.part{flex:1;padding:8px 14px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:2px;font:12px/1.3 var(--font-mono)}
+.part:last-child{border-right:0}
+.part__name{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-size:10px}
+.part__state{font-weight:700}
+.part--solved .part__state{color:var(--accent)}
+.part__hint{color:var(--muted);font-size:11px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px}
+.col{display:flex;flex-direction:column;gap:32px}
+.block{position:relative;border:1px solid var(--rule);padding:22px 18px 18px}
+.block::before,.block::after{content:"";position:absolute;width:10px;height:10px;border:1.5px solid var(--accent)}
+.block::before{top:-5px;left:-5px;border-right:0;border-bottom:0}
+.block::after{bottom:-5px;right:-5px;border-left:0;border-top:0}
+.block__head{position:absolute;top:-10px;left:14px;display:flex;gap:8px;align-items:center;background:var(--bg);padding:0 8px}
+.block__fig{font:700 11px/1 var(--font-mono);color:var(--accent);letter-spacing:.1em}
+.block__label{font:700 12px/1 var(--font-display);letter-spacing:.2em;text-transform:uppercase}
+
+.understanding{margin:0;font-size:18px;line-height:1.6}
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s}
+.step{position:relative;padding:12px 18px 12px 12px;border-left:1px dashed var(--rule);display:flex;flex-direction:column;gap:4px}
+.step:first-child{border-left:0;padding-left:0}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-6px;top:10px;color:var(--accent);font-family:var(--font-mono)}
+.step__n{font:700 10px/1 var(--font-mono);color:var(--accent)}
+.step__name{font:700 15px/1.1 var(--font-display);letter-spacing:.14em;text-transform:uppercase}
+.step__detail{font-size:13px;color:var(--muted)}
+
+.figure{margin:0}
+.figure__frame{padding:16px;border:1px dashed var(--rule);display:flex;justify-content:center;overflow:auto}
+.cell{border:.5px solid var(--faint);color:transparent}
+.cell--wall{background:repeating-linear-gradient(45deg,var(--rule) 0 1px,transparent 1px 6px);border-color:var(--rule)}
+.cell.is-seen{background:rgba(255,207,90,calc(.08 + var(--t)*.28));color:var(--ink)}
+.cell.is-frontier{outline:1.5px solid var(--accent);outline-offset:-3px}
+.cell.is-path{background:var(--accent);color:#123f6b}
+.cell--start,.cell--goal{color:var(--ink);font-size:13px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cell--start.is-path,.cell--goal.is-path{color:#123f6b}
+.controls{font:12px var(--font-mono);color:var(--muted)}
+.btn{background:transparent;color:var(--accent);border:1px solid var(--accent);padding:6px 12px;font:700 11px/1 var(--font-mono)!important;letter-spacing:.14em;text-transform:uppercase}
+.btn:hover{background:var(--accent);color:#123f6b}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font:11px var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.legend__item::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border:1px solid var(--rule)}
+.legend__item--wall::before{background:repeating-linear-gradient(45deg,var(--rule) 0 1px,transparent 1px 4px)}
+.legend__item--seen::before{background:rgba(255,207,90,.3)}
+.legend__item--frontier::before{border:1.5px solid var(--accent)}
+.legend__item--path::before{background:var(--accent);border-color:var(--accent)}
+
+.ladder{display:flex;flex-direction:column}
+.rung{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--faint);color:var(--muted);font-size:14px}
+.rung__id{font:700 12px var(--font-mono);width:24px}
+.rung--used{color:var(--ink)}
+.rung--used .rung__id{color:var(--accent)}
+.rung--top{border-bottom:1.5px solid var(--accent)}
+.rung--top .rung__name::after{content:"  ◂ you are here";white-space:nowrap;font:11px var(--font-mono);color:var(--accent)}
+.ladder__note{margin:12px 0 0;font:11px/1.4 var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+.check{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:6px 0;font-size:14px}
+.check__box{width:16px;height:16px;border:1px solid var(--rule);display:grid;place-items:center;font:700 11px var(--font-mono);color:var(--accent);margin-top:3px}
+.check--done .check__text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--rule)}
+
+.tags{display:flex;flex-direction:column;gap:6px}
+.tag{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--faint);font-size:14px}
+.tag__status{font:700 10px/1.8 var(--font-mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.tag--new .tag__status{color:var(--accent-2)}
+.tag--learning .tag__status{color:var(--accent)}
+
+.notes{display:flex;flex-direction:column;gap:10px}
+.note{font:13px/1.55 var(--font-mono);padding-left:16px;position:relative}
+.note::before{content:"—";position:absolute;left:0;color:var(--accent)}
+.colophon{margin-top:40px;font:11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .masthead{grid-template-columns:1fr}
+  .meta{border-left:0;border-top:1px solid var(--rule)}
+  .pipeline{grid-template-columns:1fr 1fr}
+  .step:nth-child(3){border-left:0;padding-left:0}
+}
+
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+<script id="coach-data" type="application/json">{
+ "meta": {
+  "title": "Advent of Code — progress",
+  "generated": "2026-11-28",
+  "languages": [
+   "go",
+   "kotlin",
+   "rust"
+  ]
+ },
+ "repos": [
+  {
+   "label": "go",
+   "days": {
+    "2026/01": {
+     "hints": {},
+     "solved": {
+      "1": "x",
+      "2": "x"
+     }
+    },
+    "2026/02": {
+     "hints": {
+      "2": 1
+     },
+     "solved": {
+      "1": "x",
+      "2": "x"
+     }
+    },
+    "2026/03": {
+     "hints": {
+      "1": 2
+     },
+     "solved": {
+      "1": "x"
+     }
+    },
+    "2026/04": {
+     "on_disk": true
+    },
+    "2025/01": {
+     "on_disk": true
+    },
+    "2025/02": {
+     "on_disk": true
+    }
+   }
+  },
+  {
+   "label": "kotlin",
+   "days": {
+    "2026/01": {
+     "hints": {
+      "1": 0
+     },
+     "solved": {
+      "1": "x",
+      "2": "x"
+     }
+    },
+    "2026/02": {
+     "hints": {
+      "1": 3
+     },
+     "solved": {
+      "1": "x"
+     }
+    }
+   }
+  },
+  {
+   "label": "rust",
+   "days": {
+    "2026/01": {
+     "hints": {
+      "1": 2,
+      "2": 4
+     },
+     "solved": {
+      "1": "x",
+      "2": "x"
+     }
+    }
+   }
+  }
+ ],
+ "concepts": [
+  {
+   "name": "Grid parsing",
+   "status": "known"
+  },
+  {
+   "name": "BFS",
+   "status": "learning"
+  },
+  {
+   "name": "Memoization",
+   "status": "new"
+  },
+  {
+   "name": "Interval merging",
+   "status": "known"
+  }
+ ]
+}</script>
+<script>
+/* AoC Coach — progress page renderer. Same theme contract as day.js plus the .cal* / .stat* classes,
+ * which are styled from theme variables in template/progress.html, so every theme works unchanged. */
+(function () {
+  "use strict";
+  var data = JSON.parse(document.getElementById("coach-data").textContent);
+  var app = document.getElementById("app");
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") el.textContent = attrs[k];
+      else if (k === "class") el.className = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return el;
+  }
+  function section(key, label, fig, body) {
+    return h("section", { class: "block block--" + key }, [
+      h("header", { class: "block__head" }, [
+        fig ? h("span", { class: "block__fig", text: fig }) : null,
+        h("h2", { class: "block__label", text: label })
+      ]),
+      h("div", { class: "block__body" }, body)
+    ]);
+  }
+  var RUNG = ["Clarify", "Nudge", "Name it", "Pseudocode", "Skeleton", "Solution"];
+
+  /* ---- gather ---- */
+  var years = {}, partsSolved = 0, daysTouched = 0, rungCounts = [0, 0, 0, 0, 0, 0], noHintParts = 0;
+  data.repos.forEach(function (r) {
+    Object.keys(r.days).forEach(function (key) {
+      var y = key.split("/")[0], d = Number(key.split("/")[1]);
+      years[y] = years[y] || {};
+      years[y][d] = years[y][d] || {};
+      var e = r.days[key];
+      years[y][d][r.label] = e;
+      daysTouched++;
+      var solved = e.solved || {}, hints = e.hints || {};
+      Object.keys(solved).forEach(function (p) {
+        partsSolved++;
+        if (hints[p] === undefined) noHintParts++; else rungCounts[hints[p]]++;
+      });
+    });
+  });
+  var known = data.concepts.filter(function (c) { return c.status === "known"; }).length;
+
+  /* ---- masthead ---- */
+  app.appendChild(h("header", { class: "masthead" }, [
+    h("p", { class: "eyebrow", text: "Advent of Code · progress" }),
+    h("h1", { class: "title", text: data.meta.title }),
+    h("div", { class: "meta" }, data.meta.languages.map(function (l) { return h("span", { class: "chip chip--lang", text: l }); }))
+  ]));
+
+  var main = h("main", { class: "layout" });
+  var primary = h("div", { class: "col col--primary" });
+  var aside = h("aside", { class: "col col--aside" });
+  main.appendChild(primary); main.appendChild(aside); app.appendChild(main);
+
+  /* ---- stats ---- */
+  primary.appendChild(section("stats", "At a glance", "§1", [
+    h("dl", { class: "stats" }, [
+      ["parts solved", partsSolved], ["days worked on", daysTouched],
+      ["solved with no hints", noHintParts], ["concepts known", known]
+    ].map(function (s) {
+      return h("div", { class: "stat" }, [h("dt", { class: "stat__label", text: s[0] }), h("dd", { class: "stat__value", text: String(s[1]) })]);
+    }))
+  ]));
+
+  /* ---- calendars ---- */
+  Object.keys(years).sort().reverse().forEach(function (y, i) {
+    var total = Number(y) >= 2025 ? 12 : 25;
+    var langs = data.meta.languages;
+    var grid = h("ol", { class: "cal" });
+    for (var d = 1; d <= total; d++) {
+      var entry = years[y][d] || {};
+      var marks = langs.map(function (l) {
+        var e = entry[l];
+        if (!e) return h("span", { class: "cal__mark cal__mark--none", title: l + ": not started", text: "" });
+        var s = Object.keys(e.solved || {}).length;
+        var hmax = Math.max.apply(null, [-1].concat(Object.values(e.hints || {})));
+        var cls = s >= 2 ? "both" : s === 1 ? "one" : "touched";
+        return h("span", {
+          class: "cal__mark cal__mark--" + cls,
+          title: l + ": " + (s >= 2 ? "both parts" : s === 1 ? "part 1" : "in progress") + (hmax >= 0 ? " · hints ≤ L" + hmax : " · no hints"),
+          "data-rung": hmax >= 0 ? String(hmax) : "none"
+        });
+      });
+      grid.appendChild(h("li", { class: "cal__day" + (Object.keys(entry).length ? " is-active" : "") }, [
+        h("span", { class: "cal__n", text: String(d) }), h("span", { class: "cal__marks" }, marks)
+      ]));
+    }
+    primary.appendChild(section("cal", y, "Fig. " + (i + 1), [
+      grid,
+      h("ul", { class: "legend" }, [
+        h("li", { class: "legend__item cal-legend cal-legend--both", text: "both parts" }),
+        h("li", { class: "legend__item cal-legend cal-legend--one", text: "part 1" }),
+        h("li", { class: "legend__item cal-legend cal-legend--touched", text: "in progress / on disk" }),
+        h("li", { class: "legend__item cal-legend cal-legend--hint", text: "dot = highest hint used" })
+      ])
+    ]));
+  });
+  if (!Object.keys(years).length) {
+    primary.appendChild(section("cal", "Calendar", "Fig. 1", [h("p", { class: "understanding", text: "No days yet. They show up here as soon as a day folder exists." })]));
+  }
+
+  /* ---- hints used ---- */
+  var maxC = Math.max.apply(null, rungCounts.concat([noHintParts, 1]));
+  var bars = [["none", noHintParts, "solved without hints"]].concat(rungCounts.map(function (c, i) { return ["L" + i, c, RUNG[i]]; }));
+  aside.appendChild(section("hints", "Hints used", "§2", [
+    h("ul", { class: "bars" }, bars.map(function (b) {
+      var bar = h("span", { class: "bar__fill" });
+      bar.style.width = (b[1] / maxC * 100).toFixed(1) + "%";
+      return h("li", { class: "bar" }, [
+        h("span", { class: "bar__id", text: b[0] }),
+        h("span", { class: "bar__track" }, [bar]),
+        h("span", { class: "bar__n", text: String(b[1]) })
+      ]);
+    })),
+    h("p", { class: "ladder__note", text: "Highest rung per solved part." })
+  ]));
+
+  /* ---- concepts ---- */
+  aside.appendChild(section("concepts", "Concepts", "§3", [
+    data.concepts.length
+      ? h("ul", { class: "tags" }, data.concepts.map(function (c) {
+          return h("li", { class: "tag tag--" + c.status }, [h("span", { class: "tag__name", text: c.name }), h("span", { class: "tag__status", text: c.status })]);
+        }))
+      : h("p", { class: "ladder__note", text: "The concept log fills up as you solve (.coach/concepts.md)." })
+  ]));
+
+  app.appendChild(h("footer", { class: "colophon" }, [
+    h("p", { text: "Made by AoC Coach from .coach/state.json, your day folders and concepts.md. Generated " + data.meta.generated + "." })
+  ]));
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+name = "rust"
+display = "Rust"
+ext = "rs"
+
+[toolchain]
+checks = [
+  { cmd = ["cargo", "--version"], min = "1.85", install = "latest stable recommended (any 1.85+ works for edition 2024): rustup update stable, or https://rustup.rs" },
+  { cmd = ["cargo", "fmt", "--version"], install = "rustup component add rustfmt" },
+  { cmd = ["cargo", "clippy", "--version"], install = "rustup component add clippy" },
+]
+
+[layout]
+day_dir = "src/bin"
+day_detect = '^src/bin/y(?P<year>\d{4})d(?P<day>\d{2})\.rs$'
+solution_globs = ["src/bin/y[0-9][0-9][0-9][0-9]d*.rs"]
+test_globs = ["src/bin/tests/**"]
+inputs_dir = "inputs"
+gitignore = ["target/"]
+
+[commands]
+setup = ["cargo build"]
+run = "cargo run --release --bin y{year}d{day2}"
+test = "cargo test --bin y{year}d{day2}"
+bench = "cargo run --release --bin y{year}d{day2}  # time it: always --release"
+lint = "cargo clippy --all-targets"
+lint_strict = "cargo clippy --all-targets -- -W clippy::pedantic -A clippy::cast_possible_truncation -A clippy::cast_sign_loss -A clippy::cast_possible_wrap -A clippy::cast_precision_loss -A clippy::similar_names -A clippy::many_single_char_names -A clippy::missing_panics_doc -A clippy::must_use_candidate"
+format = "cargo fmt"
