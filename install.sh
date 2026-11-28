@@ -27,7 +27,9 @@ if ! "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
 fi
 
 # 1. Running from a clone: use the files next to this script.
-HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)"
+# (Piped into `sh`, $0 is the shell's name rather than this file, so a clone in the current folder doesn't count.)
+HERE=""
+if [ "$(basename "$0")" = "install.sh" ] && [ -f "$0" ]; then HERE="$(cd "$(dirname "$0")" && pwd)"; fi
 if [ -n "$HERE" ] && [ -f "$HERE/install.py" ] && [ -d "$HERE/core" ]; then
   BASE="$HERE"
   SOURCE="local:$BASE"

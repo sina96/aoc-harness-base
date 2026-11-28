@@ -4,6 +4,7 @@ __pycache__/
 .ruff_cache/
 .venv/
 .pytest_cache/
+uv.lock
 
 # OS / editors
 .DS_Store
