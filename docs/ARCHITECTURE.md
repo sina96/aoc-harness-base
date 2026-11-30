@@ -62,7 +62,7 @@ install.sh, install.py      # installer (from GitHub or a clone; fresh or adopt;
 package.json                # Pi package manifest
 core/AGENTS.md              # the rules every harness reads
 core/skills/                # the nine coach-* skills
-core/coach/                 # bin/ scripts and docs/ladder.md
+core/coach/                 # bin/ scripts, docs/ladder.md and docs/recap.md
 core/adapters/              # claude/, codex/, pi/
 core/reports/               # HTML templates, renderers, themes, prototypes
 packs/                      # go, kotlin, rust, typescript, python (+ SPEC.md)

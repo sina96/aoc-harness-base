@@ -89,10 +89,10 @@ The installer asks a few questions (harnesses, plugin or vendor). Add `--yes` to
 
 ### Your first session
 
-Open your agent in the repo (Claude Code and Pi: trust the folder; Codex: trust it, then approve the hooks once with `/hooks`) and say hi. The coach leads the rest:
+Start your agent in the repo with a first message, for example `claude "Start AoC Coach"` (the same works with `pi` and `codex`). Trust the folder when asked; in Codex, also approve the hooks once with `/hooks`. Opening the agent and saying hi works too. The coach leads the rest:
 
 1. **Existing repo only:** it finds where your past days live and how they run, shows you the mapping and asks you to confirm. This tells old-school mode which files are yours.
-2. **Four questions about you:** your level in the language, the algorithms you know, your AoC history and your goal. About two minutes, and you can skip it.
+2. **Four questions about you,** one at a time: what you mainly code in, how much you've used this language, your AoC history and your goal. About two minutes, and you can skip it.
 3. **A short primer** on thinking in your language for puzzles, unless you're already fluent.
 
 The coach tells you when setup is done. From then on, paste a puzzle and say *"day 1"*.

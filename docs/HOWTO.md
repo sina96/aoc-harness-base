@@ -25,6 +25,7 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 - "Custom onboarding: I want to go through all the settings."
 - "I've been writing Go for a year now, so update my profile."
 - "Show me the Kotlin primer again."
+- "Recap the patterns that come back every year." / "Recap Dijkstra." (a warm-up before the season)
 
 ## 3. Starting a day
 - "Day 7." (then paste the puzzle text or link)
@@ -81,6 +82,7 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 - "Is this idiomatic Kotlin?"
 - "Room for improvement? Focus on performance."
 - "What concept did this puzzle exercise?"
+- "Which recurring pattern was this?"
 - "Does this follow Go conventions?" / "Run clippy and explain what it says."
 - "Review this against production standards." (strict level for one review)
 - "Compare my Go and Rust solutions for day 3."

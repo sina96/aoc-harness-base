@@ -155,6 +155,9 @@ def layout_mapped(cfg: dict) -> bool:
     return man.get("mode") != "adopt" or bool(cfg.get("layout", {}).get("mapped"))
 
 
+OPENS = 'when the learner opens the conversation (a greeting, or "Start AoC Coach" from the installer)'
+
+
 def session_text() -> str:
     parts = [context_line(), "", "Ladder rules: .coach/docs/ladder.md. Language pack: .coach/pack/."]
     if not lib.VENDORED:
@@ -165,15 +168,13 @@ def session_text() -> str:
     if not mapped:
         parts += [
             "",
-            "Adopted repo, layout not mapped yet: when the learner greets you, say in one line that you'll first "
+            f"Adopted repo, layout not mapped yet: {OPENS}, say in one line that you'll first "
             "map where their days live (skill coach-setup, step 3), and do it before anything else.",
         ]
     if prof.exists():
         parts += ["", "Learner profile (.coach/profile.md):", prof.read_text(encoding="utf-8")[:2500].strip()]
     else:
-        when = (
-            "after the layout is mapped," if not mapped else "when the learner greets you, welcome them in one line and"
-        )
+        when = "after the layout is mapped," if not mapped else f"{OPENS}, welcome them in one line and"
         parts += [
             "",
             f"No profile yet: {when} start onboarding (skill coach-onboard, fast by default); they can skip it.",

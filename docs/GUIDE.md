@@ -8,8 +8,8 @@ How a day goes, what to ask for, the commands you type, every setting, old-schoo
 
 ## First session
 
-Say hi. The coach offers **onboarding**:
-- **Fast** (default, about 2 minutes) asks 4 questions: your level in the language, which algorithms you recognize, whether you've done AoC before, and your goal (learn the language / sharpen algorithms / have fun).
+Start your agent with `claude "Start AoC Coach"` (or `pi` / `codex` with the same message), or open it and say hi. The coach offers **onboarding**:
+- **Fast** (default, about 2 minutes) asks 4 questions, one at a time: what you mainly code in and for how long, how much you've used this language, whether you've done AoC before and which kinds of days slowed you down, and your goal (learn the language / sharpen algorithms / have fun).
 - **Custom** also walks through every setting below.
 
 Your answers go into `.coach/profile.md` (gitignored). Unless you're fluent in the language, you also get a 5–8 line *"thinking in <language> for AoC"* primer.
@@ -34,6 +34,7 @@ Paste the puzzle (or its link) and say something like *"day 7"*. The coach:
 | "visualize the example" | an inline grid or Mermaid diagram, or an HTML page if you ask |
 | "help me test this" | the test ladder: what to test → a skeleton → written tests |
 | "solve it" | the last resort: it confirms first, then gives a solution, walkthrough and check question |
+| "recap" / "recap grids" | a refresher on a pattern AoC repeats (grids, BFS, Dijkstra, memoization, intervals, cycles, …), with a small warm-up drill. Kept generic while a part is unsolved. |
 
 ### The hint ladder
 

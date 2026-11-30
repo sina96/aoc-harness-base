@@ -41,7 +41,11 @@ else
   BASE="$CACHE/$(printf '%s' "$URL" | cksum | cut -d' ' -f1)"
   TMP="$(mktemp -d)"
   trap 'rm -rf "$TMP"' EXIT
-  echo "Downloading AoC Coach ($URL)…"
+  if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
+    printf '\033[2mDownloading AoC Coach (%s)…\033[0m\n' "$URL"
+  else
+    echo "Downloading AoC Coach ($URL)…"
+  fi
   if command -v curl >/dev/null 2>&1; then curl -fsSL "$URL" -o "$TMP/base.tgz"
   elif command -v wget >/dev/null 2>&1; then wget -qO "$TMP/base.tgz" "$URL"
   else echo "Need curl or wget to download AoC Coach." >&2; exit 1; fi

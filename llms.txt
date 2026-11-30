@@ -4,9 +4,9 @@
 
 ## Installing it for a user
 
-Work through these in order and confirm each choice with the user. Pass every option plus `--yes` when you run the installer: it asks questions otherwise, and you can't answer them.
+Work through these in order and confirm each choice with the user. Ask one question at a time; when your harness has a question tool (for example `AskUserQuestion` in Claude Code or `ask_user` in Pi), use it, with the likely answer as the first option. Pass every option plus `--yes` when you run the installer: it asks questions otherwise, and you can't answer them.
 
-1. **Target repo.** Use the folder the user names, or their current project. A folder that doesn't exist yet is fine: the installer creates it. Show the user the full path and get their confirmation before installing. If it's a git repo with uncommitted changes, suggest committing first, so the install is one reviewable diff that's easy to revert. If it already holds AoC solutions, use `--mode adopt`; otherwise `--mode fresh` scaffolds a new repo. (`--mode` is about the repo; `--install` below is about where the coach's code lives.)
+1. **Target repo.** Use the folder the user names, or their current project. A folder that doesn't exist yet is fine: the installer creates it. Show the user the full path and get their confirmation before installing. If it's a git repo with uncommitted changes, suggest committing first, so the install is one reviewable diff that's easy to revert. If it already holds AoC solutions, use `--mode adopt`; otherwise `--mode fresh` scaffolds a new repo. (`--mode` is about the repo; `--install` below is about where the coach's code lives.) For a fresh repo that isn't already inside a git repository, ask whether to create one: `--git` or `--no-git`.
 2. **Language.** One of `go`, `kotlin`, `rust`, `typescript`, `python`. Read it from the existing code (go.mod, build.gradle.kts, Cargo.toml, package.json, pyproject.toml) or ask.
 3. **Install mode.** `plugin` (default) installs the coach as a Claude Code plugin, Codex plugin and Pi package, each enabled for this repo only; Claude Code and Codex also record the marketplace in the user's config. `vendor` copies everything into the repo instead: choose it for other agents (Cursor, Copilot, …), offline use, or when the user wants nothing outside the repo.
 4. **Harnesses.** `--harness` takes any of `claude,pi,codex` (default: all three). Install only what the user uses.
@@ -14,19 +14,19 @@ Work through these in order and confirm each choice with the user. Pass every op
 
    ```sh
    curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh \
-     | sh -s -- --target <repo> --lang <language> --mode <fresh|adopt> --install <plugin|vendor> --harness <list> --yes
+     | sh -s -- --target <repo> --lang <language> --mode <fresh|adopt> [--git|--no-git] --install <plugin|vendor> --harness <list> --yes
    ```
 
    or, if the user prefers to see it first, download it, show or summarize it, then run it:
 
    ```sh
    curl -fsSL -o install.sh https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh
-   sh install.sh --target <repo> --lang <language> --mode <fresh|adopt> --install <plugin|vendor> --harness <list> --yes
+   sh install.sh --target <repo> --lang <language> --mode <fresh|adopt> [--git|--no-git] --install <plugin|vendor> --harness <list> --yes
    ```
 
    **What it changes in the target repo:** it adds `.coach/` (settings, state, concept log) and launchers in `.coach/bin/`; adds a marked `aoc-coach` section to `AGENTS.md`, `CLAUDE.md` and `.gitignore` (creating them if needed, keeping existing text); and adds the harness files (`.claude/settings.json` status line and two deny rules, `.claude/settings.local.json`, `.codex/config.toml` and `hooks.json`, `.pi/settings.json`). Fresh mode also scaffolds the language pack's starter files. Existing solutions and folders stay as they are; in plugin mode the harness CLIs also record the marketplace in the user's config.
-6. **Restart.** Tell the user to restart their agent in the repo so the coach loads. Claude Code: trust the folder. Pi: trust the project. Codex: trust the folder, then approve the hooks once with `/hooks`.
-7. **First session.** The user says hi and the coach leads: in adopt mode it first maps where the days live (any layout, including one folder per year) and asks the user to confirm, then runs a four-question onboarding and a short language primer, and says when setup is done. Tell the user this in one or two lines, then stop: the coach takes over after the restart.
+6. **Restart.** Tell the user to restart their agent in the repo with a first message so the coach starts right away: `claude "Start AoC Coach"`, `pi "Start AoC Coach"` or `codex "Start AoC Coach"`. Claude Code: trust the folder. Pi: trust the project. Codex: trust the folder, then approve the hooks once with `/hooks`.
+7. **First session.** That first message (or a hi) starts the coach, and it leads: in adopt mode it first maps where the days live (any layout, including one folder per year) and asks the user to confirm, then runs a four-question onboarding, one question at a time, and a short language primer, and says when setup is done. Tell the user this in one or two lines, then stop: the coach takes over after the restart.
 
 Use the installer for setup. Installing only the plugin (`claude plugin install aoc-coach --marketplace sina96/aoc-harness-base`) skips the repo's `.coach/` data; if you do it anyway, pass `--scope local`, then ask the coach to set up the repo.
 

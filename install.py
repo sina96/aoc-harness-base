@@ -4,7 +4,7 @@
 Interactive when options are missing and stdin is a terminal; otherwise uses defaults.
 
   install.py [--target DIR] [--lang go|kotlin|rust|typescript|python]
-             [--mode fresh|adopt] [--install plugin|vendor] [--harness claude,pi,codex] [--module NAME]
+             [--mode fresh|adopt] [--git|--no-git] [--install plugin|vendor] [--harness claude,pi,codex] [--module NAME]
              [--theme terminal|blueprint|editorial] [--global-profile] [--no-setup] [--yes]
 
 fresh  = scaffold the repo from the language pack (existing files are kept)
@@ -33,6 +33,7 @@ BASE = pathlib.Path(__file__).resolve().parent
 CORE = BASE / "core"
 PACKS = BASE / "packs"
 VERSION = "0.1.2"
+START_PROMPT = "Start AoC Coach"
 HARNESSES = ("claude", "pi", "codex")
 START, END = "aoc-coach:start", "aoc-coach:end"
 QUIET_FILES = {".git", ".gitignore", "README.md", "README", "LICENSE", ".DS_Store", ".idea", ".vscode"}
@@ -41,8 +42,41 @@ ui = {"interactive": False}  # set once in main()
 log_lines: list[str] = []
 
 
+COLOR = sys.stdout.isatty() and not os.environ.get("NO_COLOR") and os.environ.get("TERM") != "dumb"
+
+
+def _sgr(code: str):
+    return lambda t: f"\033[{code}m{t}\033[0m" if COLOR else str(t)
+
+
+bold, dim, cyan, green, yellow, red = (_sgr(c) for c in ("1", "2", "36", "32", "33", "31"))
+
+
 def say(msg: str) -> None:
     print(msg)
+
+
+def heading(title: str) -> None:
+    say("\n" + bold(cyan(title)))
+
+
+def done(msg: str) -> None:
+    say(f"  {green('✓')} {msg}")
+
+
+def toolchain_lines(text: str) -> None:
+    """Restyle `coach.py doctor` output: '# Toolchain' becomes a heading, ok/OLD/MISSING become marks."""
+    for line in text.splitlines():
+        if line.startswith("# "):
+            heading(line[2:])
+        elif line.startswith("- ok "):
+            done(line[5:].strip())
+        elif line.startswith("- OLD "):
+            say(f"  {yellow('!')} {line[6:].strip()}")
+        elif line.startswith("- MISSING "):
+            say(f"  {red('✗')} {line[10:].strip()}")
+        elif line.strip():
+            say("  " + line.removeprefix("- "))
 
 
 def ask(question: str, default: str, choices: list[str] | None = None) -> str:
@@ -50,16 +84,16 @@ def ask(question: str, default: str, choices: list[str] | None = None) -> str:
         return default
     hint = f" [{'/'.join(choices)}]" if choices else ""
     while True:
-        ans = input(f"{question}{hint} ({default}): ").strip() or default
+        ans = input(f"{cyan('?')} {bold(question)}{dim(hint)} {dim(f'({default})')}: ").strip() or default
         if not choices or ans in choices:
             return ans
-        print(f"  choose one of: {', '.join(choices)}")
+        print(yellow(f"  choose one of: {', '.join(choices)}"))
 
 
 def yes(question: str, default: bool = True) -> bool:
     if not ui["interactive"]:
         return default
-    ans = input(f"{question} [{'Y/n' if default else 'y/N'}]: ").strip().lower()
+    ans = input(f"{cyan('?')} {bold(question)} {dim('[Y/n]' if default else '[y/N]')}: ").strip().lower()
     return default if not ans else ans.startswith("y")
 
 
@@ -371,7 +405,7 @@ def plugin_sources(source: str) -> dict | None:
 
 
 def run_cli(cmd: list[str], cwd: pathlib.Path, env: dict | None = None) -> bool:
-    say("  $ " + " ".join(cmd))
+    say(dim("  $ " + " ".join(cmd)))
     # stdin may be /dev/tty (piped install); macOS kqueue rejects it and Bun-based CLIs crash with EINVAL
     r = subprocess.run(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, check=False)
     if r.returncode != 0:
@@ -480,9 +514,22 @@ def scaffold_repo(target: pathlib.Path, lang: str, module: str) -> list[str]:
     return made
 
 
+def in_git_repo(path: pathlib.Path) -> bool:
+    if not shutil.which("git"):
+        return False
+    r = subprocess.run(
+        ["git", "rev-parse", "--is-inside-work-tree"],
+        cwd=path,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        check=False,
+    )
+    return r.returncode == 0
+
+
 def run_setup(target: pathlib.Path, pack: dict) -> None:
     for cmd in pack.get("commands", {}).get("setup", []):
-        say(f"  $ {cmd}")
+        say(dim(f"  $ {cmd}"))
         r = subprocess.run(cmd, shell=True, cwd=target, stdin=subprocess.DEVNULL, check=False)
         if r.returncode != 0:
             log_lines.append(f"setup command failed: {cmd} (run it yourself once the toolchain is ready)")
@@ -516,6 +563,12 @@ def main() -> int:
     ap.add_argument("--theme", choices=["terminal", "blueprint", "editorial"])
     ap.add_argument("--global-profile", action="store_true", help="also set up ~/.config/aoc-coach (opt-in)")
     ap.add_argument("--no-setup", action="store_true", help="don't run the pack's setup commands (e.g. gradle wrapper)")
+    ap.add_argument(
+        "--git",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="fresh mode: create a git repository in the target (default: yes, unless it's already in one)",
+    )
     ap.add_argument("--yes", "-y", action="store_true", help="non-interactive: accept defaults")
     ap.add_argument(
         "--source", default=f"local:{BASE}", help=argparse.SUPPRESS
@@ -529,7 +582,7 @@ def main() -> int:
     existing = tomllib.loads(cfg_path.read_text()) if cfg_path.exists() else {}
     updating = bool(existing)
 
-    say(f"AoC Coach {VERSION} → {target}" + ("  (update)" if updating else ""))
+    say(f"{bold('AoC Coach')} {dim(VERSION)} {dim('→')} {target}" + (dim("  (update)") if updating else ""))
     langs = sorted(p.name for p in PACKS.iterdir() if (p / "pack.toml").exists())
     lang = a.lang or existing.get("coach", {}).get("language") or ask("Language", "go", langs)
     pack = tomllib.loads((PACKS / lang / "pack.toml").read_text())
@@ -538,6 +591,13 @@ def main() -> int:
     mode = a.mode or ("adopt" if (updating or busy) else "fresh")
     if not a.mode and not updating:
         mode = ask("Fresh repo or adopt existing code", mode, ["fresh", "adopt"])
+    want_git = False
+    if mode == "fresh" and not updating and not in_git_repo(target):
+        if not shutil.which("git"):
+            if a.git:
+                log_lines.append("git isn't on your PATH; run `git init` yourself once it is")
+        else:
+            want_git = a.git if a.git is not None else yes("Create a git repository here?", True)
     default_h = ",".join(existing.get("coach", {}).get("harnesses", HARNESSES))
     harness = [h.strip() for h in (a.harness or ask("Harnesses", default_h)).split(",") if h.strip()]
     bad = [h for h in harness if h not in HARNESSES]
@@ -610,7 +670,7 @@ def main() -> int:
     if mode == "fresh":
         made = scaffold_repo(target, lang, module)
         if made:
-            say("scaffolded: " + ", ".join(made))
+            done("scaffolded " + ", ".join(made))
         setup = pack.get("commands", {}).get("setup")
         if (
             setup
@@ -620,6 +680,9 @@ def main() -> int:
             run_setup(target, pack)
     if want_global:
         global_profile(target)
+    if want_git and run_cli(["git", "init", "--quiet"], target):
+        done("created a git repository. Commit the setup when you're ready:")
+        say(cyan("      git add -A && git commit -m 'Set up AoC Coach'"))
 
     # the mode of the first install; older installs didn't record it, so don't ask them to map a layout now
     origin = a.mode or (old_install.get("mode", "fresh") if updating else mode)
@@ -636,7 +699,6 @@ def main() -> int:
         )
 
     # toolchain check
-    say("")
     r = subprocess.run(
         [sys.executable, str(CORE / "coach" / "bin" / "coach.py"), "doctor"],
         env=engine_env,
@@ -644,27 +706,40 @@ def main() -> int:
         text=True,
         check=False,
     )
-    say(r.stdout.split("\n\n# Global")[0] if r.returncode == 0 else f"toolchain check failed:\n{r.stderr.strip()}")
-
-    say("\nNext:")
-    if install == "plugin":
-        say("  AoC Coach is installed as a plugin, enabled for this repo only. It updates through your harness:")
-        say("  Claude Code auto-updates. Codex: `codex plugin marketplace upgrade aoc-coach`.")
-        say("  Pi: `pi update --extensions`.")
-    first = {
-        "claude": "claude` and trust the folder",
-        "pi": "pi` and trust the project when asked",
-        "codex": "codex`, trust the folder, then approve the hooks once with /hooks",
-    }
-    say(f"  1. cd {target}")
-    say("  2. Open your agent: " + "; or ".join(f"`{first[h]}" for h in harness) + ".")
-    if mode == "adopt":
-        say("  3. Say hi. The coach maps where your days live, then asks four questions about you (about 3 minutes).")
+    if r.returncode == 0:
+        toolchain_lines(r.stdout.split("\n\n# Global")[0])
     else:
-        say("  3. Say hi. The coach asks four questions about you (about 2 minutes).")
-    say("  4. Paste a puzzle and say 'day 1'. Settings: ::status, ::mode old-school (in Pi: /coach …).")
-    for line in log_lines:
-        say(f"  note: {line}")
+        heading("Toolchain")
+        say(f"  {red('✗')} toolchain check failed: {r.stderr.strip()}")
+
+    if install == "plugin":
+        heading("Updates")
+        say("  AoC Coach is installed as a plugin, enabled for this repo only. It updates through your harness:")
+        say(f"  Claude Code auto-updates. Codex: {cyan('codex plugin marketplace upgrade aoc-coach')}.")
+        say(f"  Pi: {cyan('pi update --extensions')}.")
+    heading("Next")
+    first = {
+        "claude": "trust the folder",
+        "pi": "trust the project when asked",
+        "codex": "trust the folder, then approve the hooks once with /hooks",
+    }
+    say(f"  {bold('1.')} {cyan(f'cd {target}')}")
+    say(f"  {bold('2.')} Start your agent with a first message, so the coach begins right away:")
+    for h in harness:
+        launch = f'{h} "{START_PROMPT}"'
+        say(f"     {cyan(f'{launch:<26}')}  {dim('# ' + first[h])}")
+    if mode == "adopt":
+        say(
+            f"  {bold('3.')} The coach maps where your days live, then asks four questions about you (about 3 minutes)."
+        )
+    else:
+        say(f"  {bold('3.')} The coach asks four questions about you, one at a time (about 2 minutes).")
+    day1 = bold('"day 1"')
+    say(f"  {bold('4.')} Paste a puzzle and say {day1}. Settings: ::status, ::mode old-school (in Pi: /coach …).")
+    if log_lines:
+        heading("Notes")
+        for line in log_lines:
+            say(f"  {yellow('!')} {line}")
     return 0
 
 

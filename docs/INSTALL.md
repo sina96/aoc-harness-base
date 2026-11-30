@@ -48,15 +48,15 @@ In your first session the coach maps where your days live (any layout, including
 
 | Harness | First run |
 |---|---|
-| Claude Code | run `claude` in the repo and trust the folder |
-| Pi | run `pi` in the repo and trust the project |
-| Codex | run `codex`, trust the folder, then approve the hooks once with `/hooks` |
+| Claude Code | run `claude "Start AoC Coach"` in the repo and trust the folder |
+| Pi | run `pi "Start AoC Coach"` in the repo and trust the project |
+| Codex | run `codex "Start AoC Coach"`, trust the folder, then approve the hooks once with `/hooks` |
 | Others | vendor mode: they read `AGENTS.md` and `.agents/skills/` |
 
-Say hi, and the coach leads:
+The first message starts the coach (opening the agent and saying hi works too), and it leads:
 
 1. **Existing repos:** it maps your layout and asks you to confirm it.
-2. **Onboarding:** four questions about your language level, the algorithms you know, your AoC history and your goal (about two minutes, skippable). Say *"custom onboarding"* to go through every setting instead.
+2. **Onboarding:** four questions, one at a time, about what you mainly code in, how much you've used this language, your AoC history and your goal (about two minutes, skippable). Say *"custom onboarding"* to go through every setting instead.
 3. **Primer:** a few lines on thinking in your language for puzzles, unless you're fluent.
 
 The coach says when setup is done. Then paste a puzzle and say *"day 1"*. To check your setup any time, run `python3 .coach/bin/coach.py doctor`.
@@ -90,6 +90,7 @@ In other agents, old-school mode works through instructions, and you run coach c
 | `--target DIR` | the AoC repo to set up (default: the current folder) |
 | `--lang` | `go` · `kotlin` · `rust` · `typescript` · `python` |
 | `--mode` | `fresh` scaffolds a new repo; `adopt` keeps your existing layout. Detected from the folder when left out. |
+| `--git` / `--no-git` | fresh mode: create a git repository in the target (default: yes; skipped when the folder is already in one) |
 | `--install` | `plugin` (default) or `vendor` |
 | `--harness` | any of `claude,pi,codex` (default: all three) |
 | `--theme` | `terminal` (default) · `blueprint` · `editorial` |

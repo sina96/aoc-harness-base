@@ -5,7 +5,7 @@ description: Set up or adopt an Advent of Code repo for AoC Coach. Use when the 
 
 # Coach setup
 
-Two paths. Read the repo to decide, and ask when it's unclear.
+Two paths. Read the repo to decide, and ask when it's unclear. Ask the learner one question at a time, with your harness's question tool when it has one (for example `AskUserQuestion` in Claude Code or `ask_user` in Pi).
 
 - **Fresh**: the repo has no AoC code yet. Scaffold it from the language pack.
 - **Adopt**: AoC code already exists (often from earlier years). Fit the coach to the existing layout; existing code and folders stay where they are.
