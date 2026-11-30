@@ -2,7 +2,7 @@
 # Not a package: everything is stdlib-only and runs with plain python3 >= 3.11.
 [project]
 name = "aoc-harness-base"
-version = "0.1.0"
+version = "0.1.2"
 requires-python = ">=3.11"
 
 [tool.ruff]

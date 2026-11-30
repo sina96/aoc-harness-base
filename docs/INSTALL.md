@@ -4,6 +4,18 @@
 
 You need Python 3.11 or newer for the coach's scripts, plus the toolchain for your language. The installer downloads itself from GitHub.
 
+There are three ways in: ask your agent, or run the installer for a new repo or an existing one. All three end in the same [first session](#your-first-session).
+
+## Ask your agent
+
+Open Claude Code, Codex or Pi in your AoC repo (or an empty folder) and paste:
+
+```text
+Install AoC Coach into this repo. Follow https://raw.githubusercontent.com/sina96/aoc-harness-base/main/llms.txt
+```
+
+The agent picks the language from your code or asks, detects a new or an existing repo, confirms the choices with you, shows the command and runs it. Restart the agent when it's done, so the coach's hooks and skills load.
+
 ## A new AoC repo
 
 ```sh
@@ -20,7 +32,26 @@ curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/instal
   | sh -s -- --target ~/code/aoc --lang rust --mode adopt
 ```
 
-Your code and folders stay where they are. The coach merges its sections into any `AGENTS.md`, `CLAUDE.md`, `.gitignore` or `.claude/settings.json` you have, keeping your content. Then tell your agent *"map my AoC layout"*: the coach records where your days live, so old-school mode protects the right files, and reads a few past solutions to gauge your experience.
+Commit your work before installing, so the install is one diff you can review or revert. Your code and folders stay where they are. The coach merges its sections into any `AGENTS.md`, `CLAUDE.md`, `.gitignore` or `.claude/settings.json` you have, keeping your content.
+
+In your first session the coach maps where your days live (any layout, including one folder per year), so old-school mode protects the right files, and reads a few past solutions to gauge your experience. You can redo it any time with *"map my AoC layout"*.
+
+## Your first session
+
+| Harness | First run |
+|---|---|
+| Claude Code | run `claude` in the repo and trust the folder |
+| Pi | run `pi` in the repo and trust the project |
+| Codex | run `codex`, trust the folder, then approve the hooks once with `/hooks` |
+| Others | vendor mode: they read `AGENTS.md` and `.agents/skills/` |
+
+Say hi, and the coach leads:
+
+1. **Existing repos:** it maps your layout and asks you to confirm it.
+2. **Onboarding:** four questions about your language level, the algorithms you know, your AoC history and your goal (about two minutes, skippable). Say *"custom onboarding"* to go through every setting instead.
+3. **Primer:** a few lines on thinking in your language for puzzles, unless you're fluent.
+
+The coach says when setup is done. Then paste a puzzle and say *"day 1"*. To check your setup any time, run `python3 .coach/bin/coach.py doctor`.
 
 ## Plugin mode and vendor mode
 
@@ -34,14 +65,13 @@ Your code and folders stay where they are. The coach merges its sections into an
 
 To switch, run the installer again with the other `--install` value. It removes the files the old mode managed and keeps any you edited.
 
-## First run, per harness
+## Updates
 
-| Harness | First run | Updates (plugin mode) |
+| Harness | Plugin mode | Vendor mode |
 |---|---|---|
-| Claude Code | run `claude` in the repo and trust the folder | automatic, or `claude plugin update aoc-coach@aoc-coach` |
-| Pi | run `pi` in the repo and trust the project | `pi update --extensions` |
-| Codex | trust the folder, then approve the hooks once with `/hooks` | `codex plugin marketplace upgrade aoc-coach` |
-| Others | vendor mode: they read `AGENTS.md` and `.agents/skills/` | `python3 .coach/bin/coach.py update` |
+| Claude Code | automatic, or `claude plugin update aoc-coach@aoc-coach` | `python3 .coach/bin/coach.py update` |
+| Pi | `pi update --extensions` | same |
+| Codex | `codex plugin marketplace upgrade aoc-coach` | same |
 
 In other agents, old-school mode works through instructions, and you run coach commands with `python3 .coach/bin/coach.py`.
 
@@ -71,4 +101,3 @@ Run the command with no options (`curl … | sh`) and the installer asks for eac
 - **A pinned version:** put `AOC_COACH_REF=v0.1.0` in front of `sh`.
 - **Reading it first:** download `install.sh`, read it, then run `sh install.sh --target … --lang …`.
 - **From a clone:** `git clone https://github.com/sina96/aoc-harness-base` and run `./install.sh`. This suits people who want to change the packs or contribute.
-- **From your agent:** ask it to *"install AoC Coach from github.com/sina96/aoc-harness-base into this repo"*, and the `coach-setup` skill runs the installer.

@@ -12,7 +12,7 @@ It checks how you read the puzzle, gives one hint at a time, draws the example a
 ![Languages](https://img.shields.io/badge/packs-Go%20·%20Kotlin%20·%20Rust%20·%20TypeScript%20·%20Python-f5a97f)
 ![Harnesses](https://img.shields.io/badge/harnesses-Claude%20Code%20·%20Pi%20·%20Codex-9bdbb4)
 
-[Quickstart](#quickstart) · [Install](docs/INSTALL.md) · [Example prompts](docs/HOWTO.md) · [Guide](docs/GUIDE.md) · [Reports](docs/REPORTS.md) · [How it's built](docs/ARCHITECTURE.md)
+[Getting started](#getting-started) · [Install](docs/INSTALL.md) · [Example prompts](docs/HOWTO.md) · [Guide](docs/GUIDE.md) · [Reports](docs/REPORTS.md) · [How it's built](docs/ARCHITECTURE.md)
 
 <br>
 
@@ -31,7 +31,7 @@ People come to Advent of Code to learn a language or practise algorithms, and Ad
 | Feature | What it does |
 |---|---|
 | **Hints on request** | A ladder from *clarify* to *nudge*, *technique*, *pseudocode* and *skeleton*. |
-| **Pitched to your level** | A two-minute onboarding records your language level, the algorithms you know and your goal. |
+| **Pitched to your level** | A two-minute onboarding in your first session records your language level, the algorithms you know and your goal. |
 | **Old-school mode** | Blocks the agent from editing your puzzle files until you've solved the part. |
 | **Reviews after the solve** | Idioms, language standards and complexity, plus a concept log you approve. |
 | **Visual breakdowns** | Text grids and diagrams in the chat, HTML day and progress pages in three themes. |
@@ -39,35 +39,64 @@ People come to Advent of Code to learn a language or practise algorithms, and Ad
 
 ---
 
-## Quickstart
+## Getting started
+
+**You need:** Python 3.11 or newer, the toolchain for your language (see [Languages](#languages)), and Claude Code, Codex or Pi. Any agent that reads `AGENTS.md` also works in [vendor mode](docs/INSTALL.md#plugin-mode-and-vendor-mode).
 
 <p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-setup.png" alt="Choose your setup: a new AoC repo or an existing one, in plugin or vendor mode" width="760"></p>
 
-**A new AoC repo:**
+Pick one of three ways in. Each takes a minute and leaves one reviewable change in your repo.
+
+### 1. Ask your agent (easiest)
+
+Open your agent in your AoC repo, or in an empty folder for a new one, and paste:
+
+```text
+Install AoC Coach into this repo. Follow https://raw.githubusercontent.com/sina96/aoc-harness-base/main/llms.txt
+```
+
+The agent reads your repo, suggests the language and whether it's new or existing, shows you the install command and runs it once you agree. Restart the agent afterwards so the coach loads.
+
+### 2. A new AoC repo
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh \
   | sh -s -- --target ~/code/aoc-go --lang go
 ```
 
-**An existing AoC repo:**
+This creates the folder, scaffolds it for your language (for Go: `go.mod` and an input helper) and checks your toolchain.
+
+### 3. An existing AoC repo
+
+Commit your work first, so the install is one diff you can review or revert. Then:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh \
   | sh -s -- --target ~/code/aoc --lang rust --mode adopt
 ```
 
-You need Python 3.11 or newer. By default the coach installs as a plugin for Claude Code, Codex and Pi, enabled for that repo only, and updates through your harness. [INSTALL.md](docs/INSTALL.md) covers vendor mode, every option, reading the script before running it, updating, removing the coach, and the first run in each harness.
+Your code and folders stay where they are. Your `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.claude/settings.json` keep their content; the coach adds a marked section to each.
+
+The installer asks a few questions (harnesses, plugin or vendor). Add `--yes` to accept the defaults: a plugin for Claude Code, Codex and Pi, enabled for that repo only. [INSTALL.md](docs/INSTALL.md) covers every option, vendor mode, updates and removal.
+
+### Your first session
+
+Open your agent in the repo (Claude Code and Pi: trust the folder; Codex: trust it, then approve the hooks once with `/hooks`) and say hi. The coach leads the rest:
+
+1. **Existing repo only:** it finds where your past days live and how they run, shows you the mapping and asks you to confirm. This tells old-school mode which files are yours.
+2. **Four questions about you:** your level in the language, the algorithms you know, your AoC history and your goal. About two minutes, and you can skip it.
+3. **A short primer** on thinking in your language for puzzles, unless you're already fluent.
+
+The coach tells you when setup is done. From then on, paste a puzzle and say *"day 1"*.
 
 ---
 
 ## Your first day
 
-1. Say hi. The coach offers a four-question onboarding.
-2. Paste the puzzle and say *"day 1"*. The coach scaffolds the day and saves the input to the gitignored `inputs/`.
-3. Explain the puzzle back. The coach checks your reading.
-4. Write your solution, and ask for a hint when you're stuck.
-5. Once a part is solved, take the quick review and approve the concept-log update.
+1. Paste the puzzle and say *"day 1"*. The coach scaffolds the day and saves the input to the gitignored `inputs/`.
+2. Explain the puzzle back. The coach checks your reading.
+3. Write your solution, and ask for a hint when you're stuck.
+4. Once a part is solved, take the quick review and approve the concept-log update.
 
 <p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-day.png" alt="A day with the coach: understand, solve (one hint rung if stuck), learn" width="760"></p>
 
@@ -105,7 +134,7 @@ Puzzle text and inputs stay off GitHub: `inputs/`, examples included, is gitigno
 
 | Document | Contents |
 |---|---|
-| [INSTALL.md](docs/INSTALL.md) | setups, plugin and vendor mode, options, updates, first run per harness |
+| [INSTALL.md](docs/INSTALL.md) | the three ways in, your first session, plugin and vendor mode, options, updates |
 | [HOWTO.md](docs/HOWTO.md) | example prompts for every stage of a day |
 | [GUIDE.md](docs/GUIDE.md) | commands, settings, old-school mode, language standards |
 | [REPORTS.md](docs/REPORTS.md) | visual breakdowns, HTML pages and themes |

@@ -39,4 +39,4 @@ Use this shape and keep it under 25 lines:
 ## Then: the primer
 For a learner below fluent in the language, show the pack's `.coach/pack/primer.md` **condensed to 5–8 lines** for their level: how to think in this language for AoC puzzles. For a fluent learner, mention that the primer is available on request.
 
-Done when `profile.md` is written and the learner has seen or skipped the primer. Then ask what they want to work on.
+Done when `profile.md` is written and the learner has seen or skipped the primer. Close with one line saying setup is complete and how to start: paste a puzzle and say "day N" (or pick an old year).

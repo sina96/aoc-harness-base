@@ -25,8 +25,8 @@ Work through these in order and confirm each choice with the user. Pass every op
    ```
 
    **What it changes in the target repo:** it adds `.coach/` (settings, state, concept log) and launchers in `.coach/bin/`; adds a marked `aoc-coach` section to `AGENTS.md`, `CLAUDE.md` and `.gitignore` (creating them if needed, keeping existing text); and adds the harness files (`.claude/settings.json` status line and two deny rules, `.claude/settings.local.json`, `.codex/config.toml` and `hooks.json`, `.pi/settings.json`). Fresh mode also scaffolds the language pack's starter files. Existing solutions and folders stay as they are; in plugin mode the harness CLIs also record the marketplace in the user's config.
-6. **Adopt mode only:** in the repo, the coach's `coach-setup` skill maps where the user's days live (any layout, including one folder per year); the user can say "map my AoC layout".
-7. **First run:** Claude Code: trust the folder. Pi: trust the project. Codex: trust the folder, then approve the hooks once with `/hooks`.
+6. **Restart.** Tell the user to restart their agent in the repo so the coach loads. Claude Code: trust the folder. Pi: trust the project. Codex: trust the folder, then approve the hooks once with `/hooks`.
+7. **First session.** The user says hi and the coach leads: in adopt mode it first maps where the days live (any layout, including one folder per year) and asks the user to confirm, then runs a four-question onboarding and a short language primer, and says when setup is done. Tell the user this in one or two lines, then stop: the coach takes over after the restart.
 
 Use the installer for setup. Installing only the plugin (`claude plugin install aoc-coach --marketplace sina96/aoc-harness-base`) skips the repo's `.coach/` data; if you do it anyway, pass `--scope local`, then ask the coach to set up the repo.
 

@@ -32,7 +32,7 @@ import tomllib  # Python 3.11+; install.sh checks the version first
 BASE = pathlib.Path(__file__).resolve().parent
 CORE = BASE / "core"
 PACKS = BASE / "packs"
-VERSION = "0.1.0"
+VERSION = "0.1.2"
 HARNESSES = ("claude", "pi", "codex")
 START, END = "aoc-coach:start", "aoc-coach:end"
 QUIET_FILES = {".git", ".gitignore", "README.md", "README", "LICENSE", ".DS_Store", ".idea", ".vscode"}
@@ -192,7 +192,7 @@ commit_notes = false
 user_agent = ""               # fetch.py is used only when you ask; set a contact here, e.g. "github.com/you/aoc-go"
 
 [layout]
-# Adopt mode: the coach records where your days live if it differs from the pack.
+# Adopt mode: the coach maps where your days live, then sets mapped = true.
 """
 
 
@@ -620,7 +620,9 @@ def main() -> int:
     if want_global:
         global_profile(target)
 
-    w.save_manifest({"language": lang, "harnesses": harness, "source": a.source, "install": install})
+    # the mode of the first install; older installs didn't record it, so don't ask them to map a layout now
+    origin = a.mode or (old_install.get("mode", "fresh") if updating else mode)
+    w.save_manifest({"language": lang, "harnesses": harness, "source": a.source, "install": install, "mode": origin})
 
     # plugin mode: mirror the pack and docs now, so the repo works before the first session
     engine_env = {**os.environ, "AOC_COACH_PROJECT": str(target)}
@@ -648,21 +650,18 @@ def main() -> int:
         say("  AoC Coach is installed as a plugin, enabled for this repo only. It updates through your harness:")
         say("  Claude Code auto-updates. Codex: `codex plugin marketplace upgrade aoc-coach`.")
         say("  Pi: `pi update --extensions`.")
-        steps = {
-            "claude": "  Claude Code: run `claude` in the repo and trust the folder.",
-            "pi": "  Pi: run `pi` in the repo and trust the project when asked.",
-            "codex": "  Codex: run `codex` in the repo, trust the folder, then approve the hooks once with /hooks.",
-        }
+    first = {
+        "claude": "claude` and trust the folder",
+        "pi": "pi` and trust the project when asked",
+        "codex": "codex`, trust the folder, then approve the hooks once with /hooks",
+    }
+    say(f"  1. cd {target}")
+    say("  2. Open your agent: " + "; or ".join(f"`{first[h]}" for h in harness) + ".")
+    if mode == "adopt":
+        say("  3. Say hi. The coach maps where your days live, then asks four questions about you (about 3 minutes).")
     else:
-        steps = {
-            "claude": "  Claude Code: run `claude` in the repo (style, hooks and status line: .claude/settings.json).",
-            "pi": "  Pi: run `pi` in the repo and trust the project when asked, so .pi/extensions/coach.ts loads.",
-            "codex": "  Codex: trust the folder, then approve the hooks once with /hooks.",
-        }
-    for h in harness:
-        say(steps[h])
-    say("  Then say hi: the coach offers onboarding. To start a day, paste the puzzle or say 'day 1'.")
-    say("  Modes and settings: ::mode old-school, ::set examples on, ::status (in Pi: /coach …).")
+        say("  3. Say hi. The coach asks four questions about you (about 2 minutes).")
+    say("  4. Paste a puzzle and say 'day 1'. Settings: ::status, ::mode old-school (in Pi: /coach …).")
     for line in log_lines:
         say(f"  note: {line}")
     return 0

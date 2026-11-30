@@ -25,6 +25,11 @@
   - switching between vendor and plugin mode works both ways.
 - **Live:** the Pi package works (coach line injected, guard blocks edits). Claude Code needs a live session, because the isolated config has no login. `claude plugin details` shows 9 skills and 3 hooks, but the reviewer agent isn't counted (still to check).
 
+## Added: guided first session
+- The installer records `fresh` or `adopt` in `.coach/manifest.json` (re-installs keep the first value).
+- The session-start context tells the agent to map an adopted repo's layout before onboarding, until `[layout] mapped = true`. It then runs onboarding while there is no profile.
+- README, INSTALL.md and llms.txt describe the same three ways in (ask your agent, new repo, existing repo) and the same first session.
+
 ## Not yet verified
 - **Live in Codex.** Project hooks need a one-time interactive `/hooks` approval. Check:
   - `::mode old-school` changes `.coach/state.json`;

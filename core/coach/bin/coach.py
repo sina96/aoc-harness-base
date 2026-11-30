@@ -146,16 +146,38 @@ def rules_text() -> str:
     return m.group(1).strip() if m else "(no AoC Coach rules found)"
 
 
+def layout_mapped(cfg: dict) -> bool:
+    """False only for an adopted repo whose layout the coach hasn't mapped yet."""
+    try:
+        man = json.loads((lib.COACH / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return True
+    return man.get("mode") != "adopt" or bool(cfg.get("layout", {}).get("mapped"))
+
+
 def session_text() -> str:
     parts = [context_line(), "", "Ladder rules: .coach/docs/ladder.md. Language pack: .coach/pack/."]
     if not lib.VENDORED:
         parts = [rules_text().strip(), "", *parts]
+    cfg = lib.load_config()
     prof = lib.COACH / "profile.md"
+    mapped = layout_mapped(cfg)
+    if not mapped:
+        parts += [
+            "",
+            "Adopted repo, layout not mapped yet: when the learner greets you, say in one line that you'll first "
+            "map where their days live (skill coach-setup, step 3), and do it before anything else.",
+        ]
     if prof.exists():
         parts += ["", "Learner profile (.coach/profile.md):", prof.read_text(encoding="utf-8")[:2500].strip()]
     else:
-        parts += ["", "No learner profile yet: offer onboarding (skill coach-onboard), fast by default."]
-    cfg = lib.load_config()
+        when = (
+            "after the layout is mapped," if not mapped else "when the learner greets you, welcome them in one line and"
+        )
+        parts += [
+            "",
+            f"No profile yet: {when} start onboarding (skill coach-onboard, fast by default); they can skip it.",
+        ]
     gp = pathlib.Path(os.path.expanduser("~/.config/aoc-coach/profile.md"))
     if cfg["coach"].get("global_profile") and gp.exists():
         parts += ["", "Global profile (~/.config/aoc-coach/profile.md):", gp.read_text(encoding="utf-8")[:1500].strip()]
