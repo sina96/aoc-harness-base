@@ -9,7 +9,7 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 ## 1. Setting up
 
 **A brand-new repo for a language**
-- "Set up an AoC repo for Go in `~/code/aoc-go` using AoC Coach from `~/code/aoc-harness-base`."
+- "Set up an AoC repo for Go in `path/to/your-aoc-repo` using AoC Coach from `path/to/aoc-harness-base`."
 - "I want to do this year in Kotlin. Set up the repo and check my toolchain."
 
 **An existing repo from previous years**

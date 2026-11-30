@@ -179,8 +179,8 @@ h2{margin:0 0 26px;font-size:22px;font-weight:600;letter-spacing:-.01em}
       <div class="card__head"><span class="dot"></span><b>A new AoC repo</b></div>
       <div class="card__body">
 <div class="term"><span class="p">$</span> curl -fsSL …/install.sh | sh -s -- \
-    --target <span class="f">~/code/aoc-go</span> --lang <span class="f">go</span></div>
-<pre class="tree2"><span class="y">aoc-go/</span>
+    --target <span class="f">path/to/your-aoc-repo</span> --lang <span class="f">go</span></div>
+<pre class="tree2"><span class="y">your-aoc-repo/</span>
 ├── <span class="n">go.mod</span>            <span class="c"># from the Go pack</span>
 ├── <span class="n">aoc/input.go</span>      <span class="c"># input helpers</span>
 ├── <span class="k">AGENTS.md</span>         <span class="c"># coach rules</span>
@@ -193,8 +193,9 @@ h2{margin:0 0 26px;font-size:22px;font-weight:600;letter-spacing:-.01em}
       <div class="card__head"><span class="dot"></span><b>An existing AoC repo</b></div>
       <div class="card__body">
 <div class="term"><span class="p">$</span> curl -fsSL …/install.sh | sh -s -- \
-    --target <span class="f">~/code/aoc</span> --lang <span class="f">rust</span> --mode <span class="f">adopt</span></div>
-<pre class="tree2"><span class="y">aoc/</span>
+    --target <span class="f">path/to/your-aoc-repo</span> --lang <span class="f">rust</span> \
+    --mode <span class="f">adopt</span></div>
+<pre class="tree2"><span class="y">your-aoc-repo/</span>
 ├── <span class="y">2024/ 2025/</span>       <span class="c"># your code, kept as is</span>
 ├── <span class="y">Cargo.toml</span>        <span class="c"># kept as is</span>
 ├── <span class="k">AGENTS.md</span>         <span class="c"># coach section merged in</span>

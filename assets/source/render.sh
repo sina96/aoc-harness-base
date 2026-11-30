@@ -13,7 +13,7 @@ render() { # name height
 render day 470
 render ladder 550
 render install 470
-render setup 590
+render setup 610
 # three-theme gallery (run after re-taking the day-*.png screenshots)
 "$CHROME" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=2 \
   --window-size=1200,352 --screenshot="$OUT/themes.png" "file://$HERE/themes.html" 2>/dev/null

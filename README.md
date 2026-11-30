@@ -45,34 +45,42 @@ People come to Advent of Code to learn a language or practise algorithms, and Ad
 
 <p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-setup.png" alt="Choose your setup: a new AoC repo or an existing one, in plugin or vendor mode" width="760"></p>
 
-Pick one of three ways in. Each takes a minute and leaves one reviewable change in your repo.
+Ask your agent, or run the installer yourself. Either way works for a new repo or an existing one, takes a minute and leaves one reviewable change in your repo.
 
 ### 1. Ask your agent (easiest)
 
-Open your agent in your AoC repo, or in an empty folder for a new one, and paste:
+Open your agent and paste the prompt that fits. For an existing AoC repo, open the agent in that repo:
 
 ```text
 Install AoC Coach into this repo. Follow https://raw.githubusercontent.com/sina96/aoc-harness-base/main/llms.txt
 ```
 
+For a new AoC repo, from anywhere:
+
+```text
+Set up a new Go AoC repo in path/to/your-aoc-repo with AoC Coach. Follow https://raw.githubusercontent.com/sina96/aoc-harness-base/main/llms.txt
+```
+
 The agent reads your repo, suggests the language and whether it's new or existing, shows you the install command and runs it once you agree. Restart the agent afterwards so the coach loads.
 
-### 2. A new AoC repo
+### 2. Run the installer: a new AoC repo
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh \
-  | sh -s -- --target ~/code/aoc-go --lang go
+  | sh -s -- --target path/to/your-aoc-repo --lang go
 ```
+
+Replace `path/to/your-aoc-repo` with your repo's folder, or leave out `--target` to install into the current folder.
 
 This creates the folder, scaffolds it for your language (for Go: `go.mod` and an input helper) and checks your toolchain.
 
-### 3. An existing AoC repo
+### 3. Run the installer: an existing AoC repo
 
 Commit your work first, so the install is one diff you can review or revert. Then:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh \
-  | sh -s -- --target ~/code/aoc --lang rust --mode adopt
+  | sh -s -- --target path/to/your-aoc-repo --lang rust --mode adopt
 ```
 
 Your code and folders stay where they are. Your `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.claude/settings.json` keep their content; the coach adds a marked section to each.

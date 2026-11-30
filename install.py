@@ -372,7 +372,8 @@ def plugin_sources(source: str) -> dict | None:
 
 def run_cli(cmd: list[str], cwd: pathlib.Path, env: dict | None = None) -> bool:
     say("  $ " + " ".join(cmd))
-    r = subprocess.run(cmd, cwd=cwd, env=env, check=False)
+    # stdin may be /dev/tty (piped install); macOS kqueue rejects it and Bun-based CLIs crash with EINVAL
+    r = subprocess.run(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, check=False)
     if r.returncode != 0:
         log_lines.append(f"command failed: {' '.join(cmd)} (run it yourself in {cwd})")
     return r.returncode == 0
@@ -482,7 +483,7 @@ def scaffold_repo(target: pathlib.Path, lang: str, module: str) -> list[str]:
 def run_setup(target: pathlib.Path, pack: dict) -> None:
     for cmd in pack.get("commands", {}).get("setup", []):
         say(f"  $ {cmd}")
-        r = subprocess.run(cmd, shell=True, cwd=target, check=False)
+        r = subprocess.run(cmd, shell=True, cwd=target, stdin=subprocess.DEVNULL, check=False)
         if r.returncode != 0:
             log_lines.append(f"setup command failed: {cmd} (run it yourself once the toolchain is ready)")
             break
@@ -506,7 +507,7 @@ def global_profile(target: pathlib.Path) -> None:
 # ---------------------------------------------------------------- main
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--target", default=".")
+    ap.add_argument("--target", default=".", help="the AoC repo to set up (default: the current folder)")
     ap.add_argument("--lang", choices=sorted(p.name for p in PACKS.iterdir() if (p / "pack.toml").exists()))
     ap.add_argument("--mode", choices=["fresh", "adopt"])
     ap.add_argument("--install", choices=["plugin", "vendor"], help="plugin (default) or vendor (copy the code in)")

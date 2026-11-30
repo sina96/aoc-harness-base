@@ -1,8 +1,9 @@
 #!/bin/sh
 # Install AoC Coach into an Advent of Code repo, from a clone or straight from GitHub.
 #
-#   curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh | sh -s -- --target ~/code/aoc-go --lang go
-#   ./install.sh --target ~/code/aoc-go --lang go      # from a clone
+#   curl -fsSL https://raw.githubusercontent.com/sina96/aoc-harness-base/main/install.sh | sh -s -- --target path/to/your-aoc-repo --lang go
+#   ./install.sh --target path/to/your-aoc-repo --lang go   # from a clone
+#   --target defaults to the current folder
 #   ./install.sh --help
 #
 # Environment:
