@@ -45,4 +45,4 @@ Refine `algorithms` as days go: when a review shows a new strength or gap, propo
 ## Then: the primer
 For a learner below fluent in the language, show the pack's `.coach/pack/primer.md` **condensed to 5–8 lines** for their level: how to think in this language for AoC puzzles. For a fluent learner, mention that the primer is available on request.
 
-Done when `profile.md` is written and the learner has seen or skipped the primer. Close with one line saying setup is complete and how to start: paste a puzzle and say "day N" (or pick an old year). Add that "recap" gives a warm-up on the patterns that come back every year.
+Done when `profile.md` is written and the learner has seen or skipped the primer. Close with one line saying setup is complete and how to start: paste a puzzle and say "day N" (or pick an old year). When the puzzles answer left the algorithm areas unknown, offer the two-minute quick check in `.coach/docs/recap.md` to find them; otherwise add that "recap" gives a warm-up on the patterns that come back every year.

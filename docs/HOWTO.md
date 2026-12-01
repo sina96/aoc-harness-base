@@ -26,6 +26,7 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 - "I've been writing Go for a year now, so update my profile."
 - "Show me the Kotlin primer again."
 - "Recap the patterns that come back every year." / "Recap Dijkstra." (a warm-up before the season)
+- "Check which AoC patterns I'm weak at." (a two-minute quiz that fills in your profile)
 
 ## 3. Starting a day
 - "Day 7." (then paste the puzzle text or link)
@@ -33,11 +34,13 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 - "Set up 2024 day 12. I'm doing an old year."
 - "Fetch my input for day 7." (needs your session cookie in `~/.adventofcode.session`)
 - "Create a notes file for today and interview me to fill it."
+- "Walk me through the files you created."
 
 **Check your understanding first (this is where the learning starts)**
 - "Here's how I understand it: … Did I miss anything?"
 - "What exactly is the answer here: a count, a sum, a position?"
 - "Which edge cases does the puzzle mention?"
+- "I skimmed it. Help me read it." (the rules without the story, the input, the question, and the example traced together)
 
 **Breakdowns, on request**
 - "Break the puzzle down into input → parse → model → question, without telling me the technique."
@@ -83,6 +86,7 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 - "Room for improvement? Focus on performance."
 - "What concept did this puzzle exercise?"
 - "Which recurring pattern was this?"
+- "Day done. What now?" (the next day if it's out; otherwise tests, a recap or a stretch)
 - "Does this follow Go conventions?" / "Run clippy and explain what it says."
 - "Review this against production standards." (strict level for one review)
 - "Compare my Go and Rust solutions for day 3."

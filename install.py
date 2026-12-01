@@ -226,7 +226,8 @@ commit_notes = false
 user_agent = ""               # fetch.py is used only when you ask; set a contact here, e.g. "github.com/you/aoc-go"
 
 [layout]
-# Adopt mode: the coach maps where your days live, then sets mapped = true.
+# Adopt mode: the coach maps where your days live and your daily routine (days, inputs, read_input, new_day,
+# get_input, examples, run, test), then sets mapped = true.
 """
 
 

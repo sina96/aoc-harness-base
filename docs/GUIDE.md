@@ -17,10 +17,10 @@ Your answers go into `.coach/profile.md` (gitignored). Unless you're fluent in t
 ## Starting a day
 
 Paste the puzzle (or its link) and say something like *"day 7"*. The coach:
-1. **creates the day's files** from your language pack, leaving existing files as they are;
-2. **saves the input and example** you paste into `inputs/` (gitignored), or keeps them in the chat if you prefer;
+1. **creates the day's files** from your language pack, leaving existing files as they are, and walks you through them: what each file is for, what's already wired up, what you fill in, and how to run and test the day;
+2. **saves the input and example** you paste into `inputs/` (gitignored), or keeps them in the chat if you prefer. On your first day in a new repo it explains the routine once: where inputs go, which helper reads them, and how the example feeds the tests. In an existing repo it follows your own routine: your way of starting a day, your input folder and your fetch tool;
 3. **offers a notes file**, `notes/<year>/dayDD.md` (*my understanding / approach / edge cases / what I learned*), and can interview you to fill it in;
-4. **asks you to explain the puzzle back.** It checks your understanding: misreadings, edge cases, and what the answer has to be. Ask whenever you want a summary or breakdown.
+4. **asks you to explain the puzzle back.** It checks your understanding: misreadings, edge cases, and what the answer has to be. If you skimmed, say *"help me read it"*: you get the rules without the story, the input's shape, the exact question, and the example traced together.
 
 ## While you work
 
@@ -34,7 +34,7 @@ Paste the puzzle (or its link) and say something like *"day 7"*. The coach:
 | "visualize the example" | an inline grid or Mermaid diagram, or an HTML page if you ask |
 | "help me test this" | the test ladder: what to test → a skeleton → written tests |
 | "solve it" | the last resort: it confirms first, then gives a solution, walkthrough and check question |
-| "recap" / "recap grids" | a refresher on a pattern AoC repeats (grids, BFS, Dijkstra, memoization, intervals, cycles, …), with a small warm-up drill. Kept generic while a part is unsolved. |
+| "recap" / "recap grids" | a refresher on a pattern AoC repeats (grids, BFS, Dijkstra, memoization, intervals, cycles, …), with a small warm-up drill. If the coach doesn't know your weaker areas yet, it starts with a two-minute check. Kept generic while a part is unsolved. |
 
 ### The hint ladder
 
@@ -55,6 +55,8 @@ You get a one-line offer of a **quick review**: idioms, a language standard, com
 - *"compare with my Go version"*, if you keep repos in several languages.
 
 The coach then **proposes concept-log updates** (`.coach/concepts.md`, e.g. `BFS — learning → known`), and you approve them. A concept counts as *known* after two solves with hints at L1 or below.
+
+When both parts are done, the coach suggests one next step. If the next day is out, that's starting it. If not, it says when it unlocks and offers something that fits your goal: tests for the edge cases, a recap of the day's pattern, a stretch such as a faster version, or a day from an older year.
 
 ## Coming back later
 

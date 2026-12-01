@@ -55,7 +55,7 @@ In your first session the coach maps where your days live (any layout, including
 
 The first message starts the coach (opening the agent and saying hi works too), and it leads:
 
-1. **Existing repos:** it maps your layout and asks you to confirm it.
+1. **Existing repos:** it maps your layout and your routine (how you start a day, where inputs go and how your code reads them, how you fetch them, how you run and test) and asks you to confirm it.
 2. **Onboarding:** four questions, one at a time, about what you mainly code in, how much you've used this language, your AoC history and your goal (about two minutes, skippable). Say *"custom onboarding"* to go through every setting instead.
 3. **Primer:** a few lines on thinking in your language for puzzles, unless you're fluent.
 

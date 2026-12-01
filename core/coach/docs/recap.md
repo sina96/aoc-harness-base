@@ -3,10 +3,24 @@
 Advent of Code reuses a small set of ideas. This sheet is the coach's source for recaps and warm-ups. It's language-neutral: show the code side in the learner's language, using `.coach/pack/idioms.md`.
 
 ## How the coach uses it
-- **On request.** "recap" gets a menu of the topics below, with the learner's growing areas from `profile.md` first. "recap grids" gets that topic: the idea in 3 to 6 lines, a generic snippet in their language, and the usual trap. Offer one small warm-up drill (not an AoC puzzle) they can write in `scratch/`.
+- **On request, gaps known.** "recap" suggests the two or three growing areas from `profile.md` and starts with the first; the full list stays available on request.
+- **On request, gaps unknown** (`growing: unknown yet` or no `algorithms` line): run the quick check below first, then recap what it found. A learner with past AoC solutions in another repo can point you there instead: skim a few of their harder days for what they handled well and where they struggled.
+- **One topic.** "recap grids" gets that topic: the idea in 3 to 6 lines, a generic snippet in their language, and the usual trap. Offer one small warm-up drill (not an AoC puzzle) they can write in `scratch/`.
 - **Before the season or a new year.** Offer a short tour of the learner's growing areas, one topic at a time.
 - **After a solve.** In the review, name the pattern the day used and link it to this sheet, so the concept log builds up.
 - **While a part is unsolved,** a recap stays generic. Saying which pattern fits the current puzzle is rung L2 on the ladder, so it waits for a hint request.
+
+## Quick check
+About two minutes, to find growing areas. Ask one question at a time, with the harness's question tool when it has one. Each question gives a situation and asks what the learner would reach for. Offer three plausible answers plus "not sure", in shuffled order, and keep the correct one to yourself until they answer.
+
+1. "Fewest moves through a maze where every step costs the same." (BFS)
+2. "Cheapest route where moves cost different amounts, and turning costs extra." (Dijkstra, with direction in the state)
+3. "How many different ways can these pieces be arranged? Part 2 makes the input five times longer." (memoization)
+4. "Simulate a billion rounds of a machine whose state keeps changing." (cycle detection)
+5. "Which of these numbers fall inside any of a few hundred ranges, each billions wide?" (merge or split intervals)
+6. "A loop of digging instructions: how many tiles are inside?" (shoelace and Pick's theorem)
+
+Pick 4 to 6 questions. After each answer, give a one-line explanation, and nothing more. A confident right answer marks the topic *at home*; a wrong answer or "not sure" marks it *growing*. At the end, propose the `algorithms` line for `profile.md` and write it once the learner says yes. Then offer a recap of the first growing topic.
 
 ## Topics
 

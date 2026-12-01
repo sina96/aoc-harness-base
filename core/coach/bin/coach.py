@@ -11,7 +11,8 @@ Agent and learner commands:
   day YEAR DAY [--part N]          set the current puzzle
   part N                           set the current part
   hint RUNG [--part N]             record a hint rung given (0-5) for the current day
-  solved PART                      record a part as solved
+  solved PART                      record a part as solved (after part 2, also prints what's next)
+  next                             is the next day out yet, and has it been started?
   new-day YEAR DAY                 scaffold a day from the language pack (never overwrites)
   report day DATA.json [--theme T] render the day breakdown page
   report progress [--theme T]      render the progress page
@@ -53,6 +54,29 @@ def current(state):
 
 def day_entry(state, year, day):
     return state["days"].setdefault(lib.day_key(year, day), {"hints": {}, "solved": {}})
+
+
+AOC_TZ = dt.timezone(dt.timedelta(hours=-5))  # puzzles unlock at midnight US Eastern (EST in December)
+
+
+def days_in_year(year: int) -> int:
+    return 25 if year <= 2024 else 12  # from 2025 on, Advent of Code has 12 days
+
+
+def next_info(year: int, day: int, now: dt.datetime | None = None) -> str:
+    """One line on the day after YEAR/DAY: out or not yet, and whether the repo has files for it."""
+    if day >= days_in_year(year):
+        return f"next: {year} is complete after day {day}. Older years are all open."
+    nd = day + 1
+    unlock = dt.datetime(year, 12, nd, tzinfo=AOC_TZ)
+    now = now or dt.datetime.now(dt.UTC)
+    if now < unlock:
+        mins = int((unlock - now).total_seconds() // 60)
+        return f"next: {year} day {nd:02d} unlocks in {mins // 60}h {mins % 60:02d}m (midnight US Eastern)."
+    layout = lib.load_pack().get("layout", {})
+    day_dir = layout.get("day_dir", "{year}/day{day2}").format(year=year, day=nd, day2=f"{nd:02d}")
+    started = (lib.ROOT / day_dir).exists()
+    return f"next: {year} day {nd:02d} is out" + (f" and already started in {day_dir}." if started else ".")
 
 
 def require_day(state):
@@ -573,6 +597,7 @@ def main(argv=None) -> int:
     p.add_argument("data", nargs="?")
     p.add_argument("--theme")
     sub.add_parser("progress-data")
+    sub.add_parser("next")
     p = sub.add_parser("update")
     p.add_argument("--ref", help="branch or tag to update to (GitHub installs)")
     sub.add_parser("rules")
@@ -637,6 +662,8 @@ def main(argv=None) -> int:
             st["current"]["part"] = 2
         lib.save_state(st)
         print(context_line())
+        if a.part == 2:
+            print(next_info(y, d))
     elif a.cmd == "new-day":
         made = new_day(a.year, a.day)
         print("created:\n  " + "\n  ".join(made) if made else "nothing new (files already exist)")
@@ -655,6 +682,9 @@ def main(argv=None) -> int:
             data_path = out_dir / "progress.json"
             data_path.write_text(json.dumps(progress_data(), indent=1), encoding="utf-8")
             print(run_build("progress", data_path, out_dir / "progress.html", a.theme))
+    elif a.cmd == "next":
+        y, d, _ = require_day(lib.load_state())
+        print(next_info(y, d))
     elif a.cmd == "progress-data":
         print(json.dumps(progress_data(), indent=1))
     elif a.cmd == "doctor":

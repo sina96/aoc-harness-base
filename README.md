@@ -91,7 +91,7 @@ The installer asks a few questions (harnesses, plugin or vendor). Add `--yes` to
 
 Start your agent in the repo with a first message, for example `claude "Start AoC Coach"` (the same works with `pi` and `codex`). Trust the folder when asked; in Codex, also approve the hooks once with `/hooks`. Opening the agent and saying hi works too. The coach leads the rest:
 
-1. **Existing repo only:** it finds where your past days live and how they run, shows you the mapping and asks you to confirm. This tells old-school mode which files are yours.
+1. **Existing repo only:** it finds where your past days live, how you start a day, where your inputs go and how you run and test, shows you the mapping and asks you to confirm. From then on it follows your routine, and old-school mode knows which files are yours.
 2. **Four questions about you,** one at a time: what you mainly code in, how much you've used this language, your AoC history and your goal. About two minutes, and you can skip it.
 3. **A short primer** on thinking in your language for puzzles, unless you're already fluent.
 
