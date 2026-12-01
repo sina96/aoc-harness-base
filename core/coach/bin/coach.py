@@ -13,6 +13,7 @@ Agent and learner commands:
   hint RUNG [--part N]             record a hint rung given (0-5) for the current day
   solved PART                      record a part as solved (after part 2, also prints what's next)
   next                             is the next day out yet, and has it been started?
+  toured                           record that the learner has had the repo tour
   new-day YEAR DAY                 scaffold a day from the language pack (never overwrites)
   report day DATA.json [--theme T] render the day breakdown page
   report progress [--theme T]      render the progress page
@@ -598,6 +599,7 @@ def main(argv=None) -> int:
     p.add_argument("--theme")
     sub.add_parser("progress-data")
     sub.add_parser("next")
+    sub.add_parser("toured")
     p = sub.add_parser("update")
     p.add_argument("--ref", help="branch or tag to update to (GitHub installs)")
     sub.add_parser("rules")
@@ -682,6 +684,11 @@ def main(argv=None) -> int:
             data_path = out_dir / "progress.json"
             data_path.write_text(json.dumps(progress_data(), indent=1), encoding="utf-8")
             print(run_build("progress", data_path, out_dir / "progress.html", a.theme))
+    elif a.cmd == "toured":
+        st = lib.load_state()
+        st["toured"] = True
+        lib.save_state(st)
+        print("tour recorded")
     elif a.cmd == "next":
         y, d, _ = require_day(lib.load_state())
         print(next_info(y, d))

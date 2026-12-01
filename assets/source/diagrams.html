@@ -101,8 +101,8 @@ h2{margin:0 0 26px;font-size:22px;font-weight:600;letter-spacing:-.01em}
     <div class="phase">
       <div class="phase__head"><span class="dot"></span><b>① Understand</b></div>
       <div class="steps">
-        <div class="step"><span class="step__i">📋</span><div><div class="step__t">Paste the puzzle</div><div class="step__d">text, link and input; files are scaffolded for you</div></div></div>
-        <div class="step"><span class="step__i">🗣️</span><div><div class="step__t">Explain it back</div><div class="step__d">the coach checks your reading and points out edge cases</div></div></div>
+        <div class="step"><span class="step__i">📋</span><div><div class="step__t">Paste the puzzle</div><div class="step__d">the coach creates the day's files and walks you through them</div></div></div>
+        <div class="step"><span class="step__i">🗣️</span><div><div class="step__t">Explain it back</div><div class="step__d">the coach checks your reading. Skimmed it? "help me read it"</div></div></div>
       </div>
     </div>
     <div class="arrow">›</div>
@@ -117,8 +117,9 @@ h2{margin:0 0 26px;font-size:22px;font-weight:600;letter-spacing:-.01em}
     <div class="phase">
       <div class="phase__head"><span class="dot"></span><b>③ Learn</b></div>
       <div class="steps">
-        <div class="step"><span class="step__i">🔍</span><div><div class="step__t">Quick review</div><div class="step__d">idioms, language standards, complexity</div></div></div>
+        <div class="step"><span class="step__i">🔍</span><div><div class="step__t">Quick review</div><div class="step__d">idioms, complexity, the pattern the day used</div></div></div>
         <div class="step"><span class="step__i">📈</span><div><div class="step__t">Concept log</div><div class="step__d">the coach proposes updates; you approve them</div></div></div>
+        <div class="step"><span class="step__i">🗓️</span><div><div class="step__t">What's next</div><div class="step__d">the next day if it's out; otherwise tests, a recap or a stretch</div></div></div>
       </div>
     </div>
   </div>
@@ -149,22 +150,24 @@ h2{margin:0 0 26px;font-size:22px;font-weight:600;letter-spacing:-.01em}
   <p class="title"><b>~/aoc $</b> coach · install</p>
   <h2>What gets installed</h2>
   <div class="flow">
-    <div class="box"><h3>aoc-harness-base</h3><div class="cmd">./install.sh</div><div class="sub" style="margin-top:8px">fresh repo or existing one · re-run to update</div></div>
+    <div class="box"><h3>aoc-harness-base</h3><div class="cmd">./install.sh</div><div class="sub" style="margin-top:8px">fresh repo or existing one · plugin (default) or vendor</div></div>
     <div class="arrow">›</div>
     <div class="box"><h3>your AoC repo</h3>
-<pre class="tree"><span class="k">AGENTS.md</span>          <span class="c"># coach rules</span>
-<span class="k">.agents/skills/</span>    <span class="c"># coach-* skills</span>
-<span class="k">.coach/</span>            <span class="c"># settings, log</span>
-  bin/ pack/ config.toml
-<span class="k">.claude .pi .codex</span> <span class="c"># adapters</span>
-<span class="k">inputs/</span>            <span class="c"># gitignored</span></pre>
+<pre class="tree"><span class="k">AGENTS.md CLAUDE.md</span> <span class="c"># coach rules</span>
+<span class="k">.coach/</span>             <span class="c"># settings, profile, log</span>
+  pack/ docs/       <span class="c"># mirrored from the plugin</span>
+<span class="k">.claude .pi .codex</span>  <span class="c"># harness settings</span>
+<span class="k">inputs/</span>             <span class="c"># gitignored</span>
+go.mod aoc/         <span class="c"># fresh: the pack's starter</span>
+<span class="c">vendor mode also copies the skills</span>
+<span class="c">and scripts: .agents/skills/ .coach/bin/</span></pre>
     </div>
     <div class="arrow">›</div>
     <div class="h">
-      <div class="harness"><b>Claude Code</b><span>hooks · style · status</span></div>
-      <div class="harness"><b>Pi</b><span>extension · /coach · status</span></div>
-      <div class="harness"><b>Codex</b><span>hooks</span></div>
-      <div class="harness dim"><b>Cursor, Copilot, …</b><span>AGENTS.md + skills</span></div>
+      <div class="harness"><b>Claude Code</b><span>plugin · hooks · style · status</span></div>
+      <div class="harness"><b>Pi</b><span>package · /coach · status</span></div>
+      <div class="harness"><b>Codex</b><span>plugin · hooks</span></div>
+      <div class="harness dim"><b>Cursor, Copilot, …</b><span>vendor mode: AGENTS.md + skills</span></div>
     </div>
   </div>
 </section>
@@ -186,7 +189,7 @@ h2{margin:0 0 26px;font-size:22px;font-weight:600;letter-spacing:-.01em}
 ├── <span class="k">AGENTS.md</span>         <span class="c"># coach rules</span>
 ├── <span class="k">.coach/</span>           <span class="c"># your settings + log</span>
 └── <span class="k">inputs/</span>           <span class="c"># gitignored</span></pre>
-        <p class="then">Then open your agent and say <b>"day 1"</b>.</p>
+        <p class="then">Then run <b>claude "Start AoC Coach"</b>: four questions about you and a tour of the repo.</p>
       </div>
     </div>
     <div class="card">
@@ -201,7 +204,7 @@ h2{margin:0 0 26px;font-size:22px;font-weight:600;letter-spacing:-.01em}
 ├── <span class="k">AGENTS.md</span>         <span class="c"># coach section merged in</span>
 ├── <span class="k">.coach/</span>           <span class="c"># your settings + log</span>
 └── <span class="k">inputs/</span>           <span class="c"># gitignored</span></pre>
-        <p class="then">Then open your agent and say <b>"map my AoC layout"</b>.</p>
+        <p class="then">Then run <b>claude "Start AoC Coach"</b>: it maps your layout and routine, then asks about you.</p>
       </div>
     </div>
   </div>

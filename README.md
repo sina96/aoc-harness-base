@@ -34,6 +34,7 @@ People come to Advent of Code to learn a language or practise algorithms, and Ad
 | **Pitched to your level** | A two-minute onboarding in your first session records your language level, the algorithms you know and your goal. |
 | **Old-school mode** | Blocks the agent from editing your puzzle files until you've solved the part. |
 | **Reviews after the solve** | Idioms, language standards and complexity, plus a concept log you approve. |
+| **Recaps** | Refreshers on the patterns AoC repeats (grids, BFS, Dijkstra, memoization, intervals, cycles), starting with your weaker areas. |
 | **Visual breakdowns** | Text grids and diagrams in the chat, HTML day and progress pages in three themes. |
 | **Five language packs** | Go, Kotlin, Rust, TypeScript and Python, each with tests, lint and a primer. |
 
@@ -94,6 +95,7 @@ Start your agent in the repo with a first message, for example `claude "Start Ao
 1. **Existing repo only:** it finds where your past days live, how you start a day, where your inputs go and how you run and test, shows you the mapping and asks you to confirm. From then on it follows your routine, and old-school mode knows which files are yours.
 2. **Four questions about you,** one at a time: what you mainly code in, how much you've used this language, your AoC history and your goal. About two minutes, and you can skip it.
 3. **A short primer** on thinking in your language for puzzles, unless you're already fluent.
+4. **New repo only, a tour:** what's in the repo, where your first input goes and how it's read, and how to approach a puzzle, in as much detail as your profile calls for.
 
 The coach tells you when setup is done. From then on, paste a puzzle and say *"day 1"*.
 
@@ -101,12 +103,15 @@ The coach tells you when setup is done. From then on, paste a puzzle and say *"d
 
 ## Your first day
 
-1. Paste the puzzle and say *"day 1"*. The coach scaffolds the day and saves the input to the gitignored `inputs/`.
-2. Explain the puzzle back. The coach checks your reading.
-3. Write your solution, and ask for a hint when you're stuck.
-4. Once a part is solved, take the quick review and approve the concept-log update.
+1. **Start the day.** Paste the puzzle and say *"day 1"*. The coach creates the day's files and walks you through them: what's wired up, what you fill in, and how to run and test. It saves the input and example you paste to the gitignored `inputs/`, or your repo's own input folder in an existing repo.
+2. **Read it.** Explain the puzzle back and the coach checks your reading, pointing you to the sentence you missed instead of telling you. Skimmed it? Say *"help me read it"* for the rules without the story, the input's shape, the exact question, and the example traced together.
+3. **Solve it.** Write your solution, and ask for a hint when you're stuck. Language questions get direct answers.
+4. **Learn from it.** Once a part is solved, take the quick review: idioms, complexity and the recurring pattern the day used. Then approve the concept-log update.
+5. **What's next.** When both parts are done, the coach suggests one next step: the next day if it's out, otherwise tests, a recap of the day's pattern, a stretch, or a day from an older year.
 
-<p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-day.png" alt="A day with the coach: understand, solve (one hint rung if stuck), learn" width="760"></p>
+Between days, say *"recap"* for a refresher on the patterns Advent of Code repeats every year. If the coach doesn't know your weaker areas yet, it starts with a two-minute check.
+
+<p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-day.png" alt="A day with the coach: understand, solve (one hint rung if stuck), learn, then what's next" width="760"></p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-ladder.png" alt="The hint ladder: clarify, nudge and technique are always available; pseudocode and skeleton after an attempt; the solution is the last resort" width="760"></p>
 

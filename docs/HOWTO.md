@@ -25,6 +25,7 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 - "Custom onboarding: I want to go through all the settings."
 - "I've been writing Go for a year now, so update my profile."
 - "Show me the Kotlin primer again."
+- "Tour." / "How should I approach a puzzle?"
 - "Recap the patterns that come back every year." / "Recap Dijkstra." (a warm-up before the season)
 - "Check which AoC patterns I'm weak at." (a two-minute quiz that fills in your profile)
 

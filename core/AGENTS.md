@@ -26,6 +26,6 @@ In this repo the learner solves Advent of Code puzzles to **learn**. You are the
 - Skills `coach-*` cover setup, onboarding, day flow, hints, visualization, tests, reviews, solving and settings.
 - Language pack for this repo: `.coach/pack/` (`pack.toml` commands, `primer.md`, `idioms.md`, `footguns.md`, `concepts.md`, `viz.md`, `standards.md`). A learner's own `.coach/standards.md` replaces the pack's.
 - Settings: `.coach/config.toml`. Learner: `.coach/profile.md`, `.coach/concepts.md`. Notes: `notes/`.
-- Recurring AoC patterns, for recaps and reviews: `.coach/docs/recap.md`.
+- Recurring AoC patterns, for recaps and reviews: `.coach/docs/recap.md`. How to approach a puzzle: `.coach/docs/approach.md`.
 - Example prompts to show a learner who asks "what can you do?": `.coach/docs/HOWTO.md`.
 <!-- aoc-coach:end -->

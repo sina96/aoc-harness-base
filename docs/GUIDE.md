@@ -2,7 +2,7 @@
 
 How a day goes, what to ask for, the commands you type, every setting, old-school mode and language standards. Example prompts are in [HOWTO.md](HOWTO.md).
 
-<p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-day.png" alt="A day with the coach: understand, solve (one hint rung if stuck), learn" width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-day.png" alt="A day with the coach: understand, solve (one hint rung if stuck), learn, then what's next" width="760"></p>
 
 ---
 
@@ -13,6 +13,8 @@ Start your agent with `claude "Start AoC Coach"` (or `pi` / `codex` with the sam
 - **Custom** also walks through every setting below.
 
 Your answers go into `.coach/profile.md` (gitignored). Unless you're fluent in the language, you also get a 5–8 line *"thinking in <language> for AoC"* primer.
+
+In a new repo, a short **tour** follows: what the installer created, where your first input and example go and how the code reads them, and how to approach a puzzle (before, during, part 2, after). It ends by asking whether the input setup is clear, and goes deeper on what you pick. Its length depends on your profile. Say *"tour"* to see it again.
 
 ## Starting a day
 
@@ -49,7 +51,7 @@ The full rules are in `.coach/docs/ladder.md` in your repo (source: [`core/coach
 
 ## After a solve
 
-You get a one-line offer of a **quick review**: idioms, a language standard, complexity, and the concept involved. You can also ask for:
+You get a one-line offer of a **quick review**: idioms, a language standard, complexity, the concept involved, and the recurring pattern the day used (so you recognise it next time). You can also ask for:
 - *"thorough review"*: correctness risks, structure, and a short standards section;
 - *"room for improvement"*, optionally with a focus such as performance or readability;
 - *"compare with my Go version"*, if you keep repos in several languages.

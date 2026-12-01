@@ -2,7 +2,7 @@
 
 What the installer puts in your repo, how each harness is supported, and how to extend it. The reasoning behind each decision is in [DESIGN.md](DESIGN.md), and the background research is in [research/](research/).
 
-<p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-install.png" alt="What gets installed: install.sh sets up AGENTS.md, coach skills, .coach and adapters for Claude Code, Pi, Codex and others" width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-install.png" alt="What gets installed: install.sh sets up AGENTS.md, .coach and harness settings, with the coach as a plugin for Claude Code, Pi and Codex or copied in for other agents" width="760"></p>
 
 ## Two ways to install
 
@@ -62,7 +62,7 @@ install.sh, install.py      # installer (from GitHub or a clone; fresh or adopt;
 package.json                # Pi package manifest
 core/AGENTS.md              # the rules every harness reads
 core/skills/                # the nine coach-* skills
-core/coach/                 # bin/ scripts, docs/ladder.md and docs/recap.md
+core/coach/                 # bin/ scripts, docs/ladder.md, recap.md and approach.md
 core/adapters/              # claude/, codex/, pi/
 core/reports/               # HTML templates, renderers, themes, prototypes
 packs/                      # go, kotlin, rust, typescript, python (+ SPEC.md)

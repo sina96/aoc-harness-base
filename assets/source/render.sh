@@ -10,10 +10,10 @@ render() { # name height
     --window-size="960,$2" --screenshot="$OUT/diagram-$1.png" "file://$HERE/diagrams.html?d=$1" 2>/dev/null
   echo "assets/diagram-$1.png"
 }
-render day 470
+render day 560
 render ladder 550
-render install 470
-render setup 610
+render install 520
+render setup 640
 # three-theme gallery (run after re-taking the day-*.png screenshots)
 "$CHROME" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=2 \
   --window-size=1200,352 --screenshot="$OUT/themes.png" "file://$HERE/themes.html" 2>/dev/null

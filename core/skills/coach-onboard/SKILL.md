@@ -1,6 +1,6 @@
 ---
 name: coach-onboard
-description: Onboard a learner to AoC Coach and write their profile. Use when .coach/profile.md is missing, when the learner asks to (re)do onboarding or change their level or goals, or when they start a new language repo.
+description: Onboard a learner to AoC Coach, write their profile and give the repo tour. Use when .coach/profile.md is missing, when the learner asks to (re)do onboarding or change their level or goals, when they start a new language repo, or when they ask for a tour of the repo or how to approach a puzzle.
 ---
 
 # Onboarding
@@ -45,4 +45,19 @@ Refine `algorithms` as days go: when a review shows a new strength or gap, propo
 ## Then: the primer
 For a learner below fluent in the language, show the pack's `.coach/pack/primer.md` **condensed to 5–8 lines** for their level: how to think in this language for AoC puzzles. For a fluent learner, mention that the primer is available on request.
 
-Done when `profile.md` is written and the learner has seen or skipped the primer. Close with one line saying setup is complete and how to start: paste a puzzle and say "day N" (or pick an old year). When the puzzles answer left the algorithm areas unknown, offer the two-minute quick check in `.coach/docs/recap.md` to find them; otherwise add that "recap" gives a warm-up on the patterns that come back every year.
+## Then: the tour (fresh repos)
+In a fresh repo (`.coach/manifest.json` has `"mode": "fresh"`), go straight on to a short tour; in an adopted repo the layout mapping already covered it. The learner can skip it, and can ask for it later with "tour". Read the files first, so the tour describes this repo as it is.
+
+1. **The repo.** One line each for what the installer created: the pack's shared files (`.coach/pack/templates/repo/` shows which, e.g. `go.mod` and `aoc/input.go` for Go), `inputs/` (gitignored, because Advent of Code asks people not to share inputs), `notes/` for their own notes, and `.coach/` (settings, profile and the coach's state; they change settings with `::set`, and the rest looks after itself). Days appear as `<year>/dayDD/` when they start one.
+2. **The input routine.** From the pack's input helper: where the first day's input and example go (exact paths), which functions read them and what happens when a file is missing, and the three ways to get the input in: paste it to you and you save it, create the file yourself, or `python3 .coach/bin/fetch.py` with a session cookie in `~/.adventofcode.session`. Add how the example feeds the tests.
+3. **How to approach a puzzle.** From `.coach/docs/approach.md`: before, during, part 2 and after.
+4. **Check.** One question, with the question tool when there is one: is the input setup clear, or would they like to see more (how the helper works, running and testing a day, the approach)? Go deeper on what they pick.
+
+Fit the depth to `profile.md`:
+- **Experienced in another stack:** about six lines for steps 1–2 and three bullets for step 3. Compare with their main language where it helps (a Go package of helpers is like a Java utility class).
+- **New to the language:** add the helper's function signatures, a three-line example of calling them, and the pack's `run` and `test` commands.
+- **New to Advent of Code:** give step 3 in full, including that part 2 often scales the input up, so a simple part 1 is fine.
+
+When the tour is done or skipped, run `python3 .coach/bin/coach.py toured`, so the first day doesn't repeat it.
+
+Done when `profile.md` is written, the learner has seen or skipped the primer, and (in a fresh repo) the tour. Close with one line saying setup is complete and how to start: paste a puzzle and say "day N" (or pick an old year). When the puzzles answer left the algorithm areas unknown, offer the two-minute quick check in `.coach/docs/recap.md` to find them; otherwise add that "recap" gives a warm-up on the patterns that come back every year.
