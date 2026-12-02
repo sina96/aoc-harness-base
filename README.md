@@ -104,7 +104,7 @@ The coach tells you when setup is done. From then on, paste a puzzle and say *"d
 ## Your first day
 
 1. **Start the day.** Paste the puzzle and say *"day 1"*. The coach creates the day's files and walks you through them: what's wired up, what you fill in, and how to run and test. It saves the input and example you paste to the gitignored `inputs/`, or your repo's own input folder in an existing repo.
-2. **Read it.** Explain the puzzle back and the coach checks your reading, pointing you to the sentence you missed instead of telling you. Skimmed it? Say *"help me read it"* for the rules without the story, the input's shape, the exact question, and the example traced together.
+2. **Read it.** Explain the puzzle back and the coach checks your reading, pointing you to the sentence you missed instead of telling you. Skimmed it? Say *"help me read it"* for the rules without the story, the input's shape, the exact question, and the example traced together. Once your reading holds up, the coach offers to start a short notes file for the day from your explanation, and keeps it filled in as you go.
 3. **Solve it.** Write your solution, and ask for a hint when you're stuck. Language questions get direct answers.
 4. **Learn from it.** Once a part is solved, take the quick review: idioms, complexity and the recurring pattern the day used. Then approve the concept-log update.
 5. **What's next.** When both parts are done, the coach suggests one next step: the next day if it's out, otherwise tests, a recap of the day's pattern, a stretch, or a day from an older year.

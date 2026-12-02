@@ -14,7 +14,7 @@ The learner wrote this code. Teach from it, and leave the rewriting to them.
 3. **Unsolved parts.** For a part that's still unsolved, review what they asked about and keep the puzzle's logic at the current hint rung.
 4. **Pattern.** Name the recurring pattern the day used, from `.coach/docs/recap.md`, in one line, so the learner sees it next time it comes back.
 5. **Concept log.** Propose updates for `.coach/concepts.md` as a short list (e.g. `BFS — learning → known`). A concept is **known** after two solves with hints ≤ L1. Write the updates once the learner says yes. Format: `- <Concept> — <new|learning|known> (<year>/<DD>)`.
-6. **Journal** (when the learner keeps one in `.coach/journal/`): offer a 2–3 line entry in their words.
+6. **Notes and journal.** When `notes/<year>/day<DD>.md` exists, add the review's points under *Review*. When the learner keeps a journal in `.coach/journal/`, offer a 2–3 line entry in their words.
 
 ## Compare across languages
 When the learner has another language repo (listed in `~/.config/aoc-coach/repos.txt` or named by them) and asks for a comparison, read their solution for the same day there and contrast **how each language expresses the same idea**: data structures, parsing, error handling, iteration style. Keep it to a few contrasts that teach something.

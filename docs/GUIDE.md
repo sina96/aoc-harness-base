@@ -21,8 +21,8 @@ In a new repo, a short **tour** follows: what the installer created, where your 
 Paste the puzzle (or its link) and say something like *"day 7"*. The coach:
 1. **creates the day's files** from your language pack, leaving existing files as they are, and walks you through them: what each file is for, what's already wired up, what you fill in, and how to run and test the day;
 2. **saves the input and example** you paste into `inputs/` (gitignored), or keeps them in the chat if you prefer. On your first day in a new repo it explains the routine once: where inputs go, which helper reads them, and how the example feeds the tests. In an existing repo it follows your own routine: your way of starting a day, your input folder and your fetch tool;
-3. **offers a notes file**, `notes/<year>/dayDD.md` (*my understanding / approach / edge cases / what I learned*), and can interview you to fill it in;
-4. **asks you to explain the puzzle back.** It checks your understanding: misreadings, edge cases, and what the answer has to be. If you skimmed, say *"help me read it"*: you get the rules without the story, the input's shape, the exact question, and the example traced together.
+3. **asks you to explain the puzzle back.** It checks your understanding: misreadings, edge cases, and what the answer has to be. If you skimmed, say *"help me read it"*: you get the rules without the story, the input's shape, the exact question, and the example traced together.
+4. **offers a notes file** once your explanation holds up: `notes/<year>/dayDD.md`, started from your own explanation (the puzzle in brief, edge cases), then filled in as the day goes (your approach, the review's points, what you learned). It asks once per day; after that, ask for notes whenever you want them.
 
 ## While you work
 

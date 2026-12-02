@@ -34,7 +34,7 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 - "Here's today's input:" (paste) "and the example:" (paste)
 - "Set up 2024 day 12. I'm doing an old year."
 - "Fetch my input for day 7." (needs your session cookie in `~/.adventofcode.session`)
-- "Create a notes file for today and interview me to fill it."
+- "Start notes for today." / "Add my approach to the notes."
 - "Walk me through the files you created."
 
 **Check your understanding first (this is where the learning starts)**
