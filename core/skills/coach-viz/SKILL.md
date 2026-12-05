@@ -15,7 +15,7 @@ Pick by shape. `.coach/pack/viz.md` has language-specific print helpers.
 - **Pipeline**: input → parse → model → question, as four short lines.
 
 ## HTML pages (on request)
-Both are self-contained and offline, in the theme from `.coach/config.toml` (`terminal` by default; `blueprint`, `editorial`, or the learner's own `.coach/theme.css`).
+Both are self-contained and offline, in the theme from `.coach/config.toml` (`terminal` by default; `blueprint`, `editorial`, or the learner's own `.coach/theme.css`). When the learner asks for another theme, pass `--theme <name>`: the engine saves it as their default, so later reports keep it. Tell them in one line, with `::set theme <name>` to switch back.
 
 **Day breakdown**: write the data, then render it.
 1. Write `.coach/reports/day-<year>-<DD>.json` following `.coach/lib/reports/prototypes/sample-day.json` (keys: `meta`, `parts`, `understanding` in the learner's own words from the chat or notes, `pipeline`, `example` with `kind: "grid"` and `rows`, `ladder.used`, `edge_cases`, `concepts`, `language_notes`, and `review` and `lessons` from the notes' *Review* and *What I learned* when they exist). Set `meta.sample` to false.

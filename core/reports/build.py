@@ -9,6 +9,7 @@ Python 3 stdlib only.
 """
 
 import argparse
+import datetime
 import json
 import pathlib
 import sys
@@ -52,6 +53,7 @@ def main(argv=None) -> int:
         print(f"theme not found: {theme_path}", file=sys.stderr)
         return 2
     data = json.loads(pathlib.Path(a.data).read_text(encoding="utf-8"))
+    data.setdefault("meta", {}).setdefault("generated", datetime.date.today().isoformat())
     out = pathlib.Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(a.kind, data, theme_path.read_text(encoding="utf-8")), encoding="utf-8")

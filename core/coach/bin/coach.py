@@ -690,6 +690,12 @@ def main(argv=None) -> int:
         print(context_line())
     elif a.cmd == "report":
         out_dir = lib.COACH / "reports"
+        if a.theme and not (reports_kit() / "themes" / f"{a.theme}.css").exists():
+            names = sorted(t.stem for t in (reports_kit() / "themes").glob("*.css"))
+            sys.exit(f"unknown theme {a.theme!r}; choose one of: {', '.join(names)}")
+        if a.theme and a.theme != lib.load_config()["coach"].get("theme", "terminal"):
+            # A theme the learner asks for becomes their default, so the next report keeps it.
+            print(f"theme saved as the default: {set_setting('theme', a.theme)}")
         if a.kind == "day":
             if not a.data:
                 sys.exit("report day needs DATA.json (see .coach/lib/reports/prototypes/sample-day.json)")
