@@ -25,7 +25,7 @@ def render(kind: str, data: dict, theme_css: str) -> str:
     title = (
         f"Day {meta.get('day', '?'):0>2} · {meta.get('title', 'AoC Coach')}"
         if kind == "day"
-        else meta.get("title", "AoC Coach — progress")
+        else meta.get("title", "Advent of Code progress")
     )
     out = template
     for key, val in (

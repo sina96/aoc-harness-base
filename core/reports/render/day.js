@@ -17,6 +17,14 @@
     return el;
   }
   function pad(n) { return String(n).padStart(2, "0"); }
+  /* `backticks` in any text field become inline code; the rest stays plain text. */
+  function rich(text) {
+    return String(text == null ? "" : text).split(/`([^`]+)`/).map(function (part, i) {
+      return i % 2 ? h("code", { class: "code", text: part }) : part;
+    }).filter(function (part) { return part !== ""; });
+  }
+  var figN = 0;
+  function nextFig() { return "§" + (++figN); }
   function section(key, label, fig, body) {
     return h("section", { class: "block block--" + key }, [
       h("header", { class: "block__head" }, [
@@ -55,20 +63,58 @@
   app.appendChild(main);
 
   /* ---- understanding ---- */
-  primary.appendChild(section("understanding", "In your words", "§1", [
-    h("p", { class: "understanding", text: data.understanding })
+  primary.appendChild(section("understanding", "In your words", nextFig(), [
+    h("p", { class: "understanding" }, rich(data.understanding))
   ]));
 
   /* ---- pipeline ---- */
-  primary.appendChild(section("pipeline", "Breakdown", "§2", [
+  primary.appendChild(section("pipeline", "Breakdown", nextFig(), [
     h("ol", { class: "pipeline" }, data.pipeline.map(function (s, i) {
       return h("li", { class: "step" }, [
         h("span", { class: "step__n", text: String(i + 1) }),
         h("span", { class: "step__name", text: s.step }),
-        h("span", { class: "step__detail", text: s.detail })
+        h("span", { class: "step__detail" }, rich(s.detail))
       ]);
     }))
   ]));
+
+  /* ---- example as a bar chart (counts, frequencies, sizes) ---- */
+  if (data.example && data.example.kind === "bars") {
+    var bars = data.example.bars || [];
+    var maxV = Math.max.apply(null, bars.map(function (b) { return Number(b.value) || 0; }).concat([1]));
+    var groups = [];
+    bars.forEach(function (b) { if (b.group && groups.indexOf(b.group) < 0) groups.push(b.group); });
+    primary.appendChild(section("example", data.example.caption || "Example", "Fig. 1", [
+      h("figure", { class: "figure" }, [
+        h("ol", { class: "bars", role: "img", "aria-label": data.example.caption || "Bar chart of the example" }, bars.map(function (b) {
+          var g = groups.indexOf(b.group);
+          var fill = h("span", { class: "bar__fill" + (g >= 0 ? " bar__fill--g" + (g % 2) : "") });
+          fill.style.width = (100 * (Number(b.value) || 0) / maxV).toFixed(1) + "%";
+          return h("li", { class: "bar" }, [
+            h("span", { class: "bar__label", text: b.label }),
+            h("span", { class: "bar__track" }, [fill]),
+            h("span", { class: "bar__value", text: String(b.value) })
+          ]);
+        })),
+        groups.length ? h("ul", { class: "legend" }, groups.map(function (g, i) {
+          return h("li", { class: "legend__item legend__item--g" + (i % 2), text: g });
+        })) : null,
+        data.example.note ? h("figcaption", { class: "figure__note" }, rich(data.example.note)) : null
+      ])
+    ]));
+  }
+
+  /* ---- example as preformatted text (a trace, a small table, a tree) ---- */
+  if (data.example && data.example.kind === "text") {
+    primary.appendChild(section("example", data.example.caption || "Example", "Fig. 1", [
+      h("figure", { class: "figure" }, [
+        h("div", { class: "figure__frame figure__frame--text" }, [
+          h("pre", { class: "figure__pre", text: (data.example.lines || []).join("\n") })
+        ]),
+        data.example.note ? h("figcaption", { class: "figure__note" }, rich(data.example.note)) : null
+      ])
+    ]));
+  }
 
   /* ---- example grid with BFS frontier ---- */
   if (data.example && data.example.kind === "grid") {
@@ -148,9 +194,19 @@
     ]));
   }
 
+  /* ---- review, lessons, language notes ---- */
+  function noteList(items) {
+    return h("ul", { class: "notes" }, items.map(function (n) { return h("li", { class: "note" }, rich(n)); }));
+  }
+  if (data.review && data.review.length) primary.appendChild(section("review", "Review", nextFig(), [noteList(data.review)]));
+  if (data.lessons && data.lessons.length) primary.appendChild(section("lessons", "What I learned", nextFig(), [noteList(data.lessons)]));
+  if (data.language_notes && data.language_notes.length) {
+    primary.appendChild(section("lang", m.language + " notes", nextFig(), [noteList(data.language_notes)]));
+  }
+
   /* ---- aside: ladder ---- */
   var used = data.ladder.used;
-  aside.appendChild(section("ladder", "Hint ladder", "§3", [
+  aside.appendChild(section("ladder", "Hint ladder", nextFig(), [
     h("ol", { class: "ladder" }, data.ladder.levels.slice().reverse().map(function (l) {
       var n = Number(l.id.slice(1));
       return h("li", { class: "rung" + (n <= used ? " rung--used" : "") + (n === used ? " rung--top" : "") }, [
@@ -162,18 +218,19 @@
   ]));
 
   /* ---- aside: edge cases ---- */
-  aside.appendChild(section("edges", "Edge cases", "§4", [
+  aside.appendChild(section("edges", "Edge cases", nextFig(), [
     h("ul", { class: "checks" }, data.edge_cases.map(function (e) {
       return h("li", { class: "check" + (e.checked ? " check--done" : "") }, [
         h("span", { class: "check__box", "aria-hidden": "true", text: e.checked ? "✓" : "" }),
-        h("span", { class: "check__text", text: e.text }),
-        h("span", { class: "sr", text: e.checked ? "(handled)" : "(open)" })
+        h("span", { class: "check__text" }, rich(e.text).concat([
+          e.checked ? h("span", { class: "check__tag", text: "handled" }) : h("span", { class: "sr", text: "(open)" })
+        ]))
       ]);
     }))
   ]));
 
   /* ---- aside: concepts ---- */
-  aside.appendChild(section("concepts", "Concepts", "§5", [
+  aside.appendChild(section("concepts", "Concepts", nextFig(), [
     h("ul", { class: "tags" }, data.concepts.map(function (c) {
       return h("li", { class: "tag tag--" + c.status }, [
         h("span", { class: "tag__name", text: c.name }),
@@ -181,25 +238,6 @@
       ]);
     }))
   ]));
-
-  /* ---- language notes ---- */
-  if (data.language_notes && data.language_notes.length) {
-    primary.appendChild(section("lang", m.language + " notes", "§6", [
-      h("ul", { class: "notes" }, data.language_notes.map(function (n) { return h("li", { class: "note", text: n }); }))
-    ]));
-  }
-
-  /* ---- review and lessons (optional, from the day's wrap-up) ---- */
-  if (data.review && data.review.length) {
-    primary.appendChild(section("review", "Review", "§7", [
-      h("ul", { class: "notes" }, data.review.map(function (n) { return h("li", { class: "note", text: n }); }))
-    ]));
-  }
-  if (data.lessons && data.lessons.length) {
-    primary.appendChild(section("lessons", "What I learned", "§8", [
-      h("ul", { class: "notes" }, data.lessons.map(function (n) { return h("li", { class: "note", text: n }); }))
-    ]));
-  }
 
   app.appendChild(h("footer", { class: "colophon" }, [
     h("p", { text: "Made by AoC Coach from your notes and the example input. No puzzle text included. Generated " + m.generated + "." })

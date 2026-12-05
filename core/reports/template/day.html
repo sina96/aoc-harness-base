@@ -19,6 +19,22 @@ ol,ul{margin:0;padding:0;list-style:none}
 .controls input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
 .controls button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cell{transition:none}}
+.code{font-family:var(--font-mono);font-size:.9em;padding:.08em .38em;border-radius:4px;background:var(--code-bg,rgba(127,127,127,.18));white-space:nowrap}
+.understanding,.note,.step__detail,.figure__note{overflow-wrap:anywhere}
+.understanding,.notes,.figure__note{max-width:72ch}
+.check__tag{display:inline-block;margin-left:8px;font:600 10px/1.6 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:7ch 1fr 4ch;gap:12px;align-items:center;font:13px/1.2 var(--font-mono)}
+.bar__track{height:14px;background:var(--faint);border-radius:2px;overflow:hidden}
+.bar__fill{display:block;height:100%;background:var(--muted)}
+.bar__fill--g0{background:var(--accent)}
+.bar__fill--g1{background:var(--accent-2)}
+.bar__value{text-align:right;color:var(--muted)}
+.legend__item--g0::before{background:var(--accent)!important;border-color:var(--accent)!important}
+.legend__item--g1::before{background:var(--accent-2)!important;border-color:var(--accent-2)!important}
+.figure__pre{margin:0;font:13px/1.5 var(--font-mono);white-space:pre;color:var(--ink)}
+.figure__frame--text{justify-content:flex-start}
+.figure__note{margin-top:12px;font-size:.95em;color:var(--muted)}
 /* ---- theme ---- */
 {{THEME_CSS}}
 </style>

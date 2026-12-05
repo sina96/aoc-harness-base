@@ -24,7 +24,7 @@ Both pages are single self-contained files that open offline and are gitignored.
 **Day breakdown** (*"make an HTML breakdown for today"*):
 - your understanding, in your own words;
 - the input → parse → model → question pipeline;
-- an animated example grid (play/scrub; `?step=N` opens it at a given step);
+- a figure of the example: an animated grid (play/scrub; `?step=N` opens it at a given step), a bar chart for counts and frequencies, or a short text trace;
 - hints used, edge cases, concepts touched, and language notes;
 - the review of your solution and what you learned, when your notes have them.
 

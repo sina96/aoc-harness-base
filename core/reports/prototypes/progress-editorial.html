@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advent of Code — progress</title>
+<title>Advent of Code progress</title>
 <style>
 /* ---- base (shared by every theme) ---- */
 *,*::before,*::after{box-sizing:border-box}
@@ -20,13 +20,14 @@ ol,ul{margin:0;padding:0;list-style:none}
 .controls button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cell{transition:none}}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0}
-.stat{margin:0}.stat__label{font:12px/1.3 var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat{margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}.stat__label{font:12px/1.3 var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .stat__value{margin:4px 0 0;font:600 34px/1 var(--font-display);color:var(--ink)}
-.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.cal{display:grid;grid-template-columns:repeat(var(--cal-cols,6),minmax(0,1fr));gap:8px}
 .cal__day{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--rule);min-height:58px;opacity:.55}
 .cal__day.is-active{opacity:1}
 .cal__n{font:600 12px/1 var(--font-mono);color:var(--muted)}
-.cal__marks{display:flex;gap:4px;flex-wrap:wrap}
+.cal__marks{display:flex;gap:5px;flex-wrap:nowrap}
+.cal__key{margin:8px 0 0;font:12px/1.4 var(--font-mono);color:var(--muted)}
 .cal__mark{position:relative;width:16px;height:16px;border:1px solid var(--rule)}
 .cal__mark--both{background:var(--accent);border-color:var(--accent)}
 .cal__mark--one{background:linear-gradient(135deg,var(--accent) 50%,transparent 50%);border-color:var(--accent)}
@@ -38,15 +39,16 @@ ol,ul{margin:0;padding:0;list-style:none}
 .cal-legend--touched::before{border-style:dashed}
 .cal-legend--hint::before{width:6px;height:6px;border-radius:50%;border:0;background:var(--accent-2)}
 .bars{display:flex;flex-direction:column;gap:8px}
-.bar{display:grid;grid-template-columns:42px 1fr 28px;gap:8px;align-items:center;font:12px var(--font-mono)}
+.bar{display:grid;grid-template-columns:64px 1fr 28px;gap:8px;align-items:center;font:13px var(--font-mono)}
 .bar__id{color:var(--muted)}.bar__n{text-align:right}
 .bar__track{height:10px;border:1px solid var(--rule);position:relative}
 .bar__fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
 @media (max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.cal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* ---- theme ---- */
 /* Editorial — a puzzle column in a well-set weekend paper. */
 :root{
-  --bg:#f4efe4; --paper:#fbf8f1; --ink:#1f1b16; --muted:#6f665a; --rule:#1f1b16; --faint:#d9d0bf;
+  --bg:#f4efe4; --paper:#fbf8f1; --ink:#1f1b16; --muted:#6f665a; --rule:#1f1b16; --faint:#d9d0bf; --code-bg:#ece4d3;
   --accent:#a8322a; --accent-2:#2f5d50;
   --font-body:"Iowan Old Style","Charter","Palatino Linotype","Book Antiqua",Georgia,serif;
   --font-display:"Didot","Bodoni 72","Iowan Old Style",Georgia,serif;
@@ -83,11 +85,11 @@ body{background:var(--bg)}
 .understanding{margin:0;font-size:21px;line-height:1.55}
 .understanding::first-letter{float:left;font:400 64px/.82 var(--font-display);margin:6px 10px 0 0;color:var(--accent)}
 
-.pipeline{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 28px}
+.pipeline{display:flex;flex-direction:column;gap:14px}
 .step{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:4px}
 .step__n{grid-row:1/3;font:italic 34px/1 var(--font-display);color:var(--accent)}
 .step__name{font-weight:700;font-variant:all-small-caps;letter-spacing:.12em;font-size:16px}
-.step__detail{color:var(--muted);font-size:15px;line-height:1.45}
+.step__detail{font-size:16px;line-height:1.5}
 
 .figure{margin:0}
 .figure__frame{display:flex;justify-content:center;padding:22px;background:var(--bg);border:1px solid var(--faint);overflow:auto}
@@ -110,7 +112,7 @@ body{background:var(--bg)}
 .legend__item--path::before{background:var(--accent);border-color:var(--accent)}
 
 .ladder{display:flex;flex-direction:column}
-.rung{display:flex;gap:12px;align-items:baseline;padding:5px 0;color:var(--faint);font-size:15px}
+.rung{display:flex;gap:12px;align-items:baseline;padding:5px 0;color:var(--muted);font-size:15px}
 .rung__id{font:italic 15px var(--font-body);width:22px}
 .rung--used{color:var(--ink)}
 .rung--used .rung__id{color:var(--accent)}
@@ -119,7 +121,6 @@ body{background:var(--bg)}
 
 .check{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:5px 0;font-size:15px;line-height:1.4}
 .check__box{width:14px;height:14px;border:1px solid var(--ink);display:grid;place-items:center;font-size:11px;color:var(--accent-2);margin-top:4px}
-.check--done .check__text{color:var(--muted)}
 
 .tags{display:flex;flex-wrap:wrap;gap:8px}
 .tag{display:inline-flex;gap:6px;align-items:baseline;padding:2px 10px;border:1px solid var(--faint);border-radius:999px;font-size:14px}
@@ -136,7 +137,6 @@ body{background:var(--bg)}
   .page{padding:32px 22px;margin:0}
   .layout{grid-template-columns:1fr}
   .col--aside{border-left:0;padding-left:0}
-  .pipeline{grid-template-columns:1fr}
 }
 
 </style>
@@ -145,7 +145,7 @@ body{background:var(--bg)}
 <div class="page" id="app"></div>
 <script id="coach-data" type="application/json">{
  "meta": {
-  "title": "Advent of Code — progress",
+  "title": "Advent of Code progress",
   "generated": "2026-11-28",
   "languages": [
    "go",
@@ -298,7 +298,7 @@ body{background:var(--bg)}
 
   /* ---- masthead ---- */
   app.appendChild(h("header", { class: "masthead" }, [
-    h("p", { class: "eyebrow", text: "Advent of Code · progress" }),
+    h("p", { class: "eyebrow", text: ["AoC Coach"].concat(Object.keys(years).sort().reverse()).join(" · ") }),
     h("h1", { class: "title", text: data.meta.title }),
     h("div", { class: "meta" }, data.meta.languages.map(function (l) { return h("span", { class: "chip chip--lang", text: l }); }))
   ]));
@@ -323,6 +323,7 @@ body{background:var(--bg)}
     var total = Number(y) >= 2025 ? 12 : 25;
     var langs = data.meta.languages;
     var grid = h("ol", { class: "cal" });
+    grid.style.setProperty("--cal-cols", total === 12 ? "6" : "5");
     for (var d = 1; d <= total; d++) {
       var entry = years[y][d] || {};
       var marks = langs.map(function (l) {
@@ -347,8 +348,9 @@ body{background:var(--bg)}
         h("li", { class: "legend__item cal-legend cal-legend--both", text: "both parts" }),
         h("li", { class: "legend__item cal-legend cal-legend--one", text: "part 1" }),
         h("li", { class: "legend__item cal-legend cal-legend--touched", text: "in progress / on disk" }),
-        h("li", { class: "legend__item cal-legend cal-legend--hint", text: "dot = highest hint used" })
-      ])
+        h("li", { class: "legend__item cal-legend cal-legend--hint", text: "dot = hints used" })
+      ]),
+      langs.length > 1 ? h("p", { class: "cal__key", text: "Squares, left to right: " + langs.join(", ") }) : null
     ]));
   });
   if (!Object.keys(years).length) {
@@ -357,7 +359,7 @@ body{background:var(--bg)}
 
   /* ---- hints used ---- */
   var maxC = Math.max.apply(null, rungCounts.concat([noHintParts, 1]));
-  var bars = [["none", noHintParts, "solved without hints"]].concat(rungCounts.map(function (c, i) { return ["L" + i, c, RUNG[i]]; }));
+  var bars = [["no hints", noHintParts, "solved without hints"]].concat(rungCounts.map(function (c, i) { return ["L" + i, c, RUNG[i]]; }));
   aside.appendChild(section("hints", "Hints used", "§2", [
     h("ul", { class: "bars" }, bars.map(function (b) {
       var bar = h("span", { class: "bar__fill" });

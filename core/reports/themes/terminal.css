@@ -1,15 +1,17 @@
 /* Modern terminal — a calm, dark dev-tool aesthetic. Deliberately not AoC's green/gold. */
 :root{
-  --bg:#0e1116; --panel:#141922; --ink:#d7dee8; --muted:#6c7889; --rule:#252d3a; --faint:#1b222d;
+  --bg:#0e1116; --panel:#141922; --ink:#d7dee8; --muted:#8b97a8; --code-bg:#1f2735; --rule:#252d3a; --faint:#1b222d;
   --accent:#8ab4ff; --accent-2:#f5a97f; --ok:#9bdbb4;
-  --font-body:ui-monospace,"JetBrains Mono","SF Mono","Berkeley Mono",Menlo,monospace;
+  --font-body:system-ui,-apple-system,"Segoe UI","Inter",sans-serif;
   --font-display:ui-monospace,"JetBrains Mono","SF Mono",Menlo,monospace;
   --font-mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,monospace;
-  --cell:30px; --cell-gap:3px; --page-max:1160px; --body-size:14px;
+  --cell:30px; --cell-gap:3px; --page-max:1160px; --body-size:15px;
 }
 html{background:var(--bg)}
 body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233a 0,transparent 60%) no-repeat,var(--bg)}
 ::selection{background:var(--accent);color:var(--bg)}
+/* prose reads in the body font; the terminal chrome stays monospace */
+.masthead,.block__head,.rung,.ladder__note,.tag,.check__box,.legend,.controls,.colophon{font-family:var(--font-mono)}
 
 .masthead{margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
 .eyebrow{margin:0 0 10px;color:var(--muted)}
@@ -41,15 +43,14 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 .block__label::before{content:"# "}
 .block__body{padding:16px}
 
-.understanding{margin:0;font-size:15px;line-height:1.7;color:var(--ink)}
+.understanding{margin:0;font-size:17px;line-height:1.65;color:var(--ink)}
 .understanding::before{content:"> ";color:var(--accent)}
-.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.step{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);position:relative}
-.step:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:16px;z-index:1}
-.step__n{color:var(--muted);font-size:11px}
+.pipeline{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:28px 120px 1fr;gap:12px;align-items:baseline;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+.step__n{color:var(--muted);font:12px var(--font-mono)}
 .step__n::before{content:"0"}
-.step__name{color:var(--accent);font-weight:600}
-.step__detail{color:var(--muted);font-size:12px;line-height:1.5}
+.step__name{color:var(--accent);font:600 13px var(--font-mono)}
+.step__detail{font-size:15px;line-height:1.55}
 
 .figure{margin:0}
 .figure__frame{display:flex;justify-content:center;padding:18px;background:var(--bg);border-radius:8px;border:1px solid var(--rule);overflow:auto}
@@ -71,18 +72,17 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 .legend__item--path::before{background:var(--accent-2)}
 
 .ladder{display:flex;flex-direction:column;gap:4px}
-.rung{display:grid;grid-template-columns:30px 1fr;align-items:center;padding:6px 10px;border-radius:6px;color:var(--muted);font-size:13px}
+.rung{display:grid;grid-template-columns:30px 1fr;align-items:center;padding:6px 10px;border-radius:6px;color:var(--muted);font-size:14px}
 .rung--used{color:var(--ink);background:color-mix(in srgb,var(--accent),transparent 90%)}
 .rung--used .rung__id{color:var(--accent)}
 .rung--top{box-shadow:inset 2px 0 0 var(--accent)}
 .ladder__note{margin:10px 0 0;font-size:12px;color:var(--muted)}
 
-.check{display:grid;grid-template-columns:30px 1fr;gap:6px;padding:4px 0;font-size:13px}
+.check{display:grid;grid-template-columns:30px 1fr;gap:6px;padding:5px 0;font-size:14px;line-height:1.5}
 .check__box::before{content:"[ ]";color:var(--muted)}
 .check__box{font-size:0;white-space:nowrap}
 .check--done .check__box::before{content:"[x]";color:var(--ok);font-size:13px}
 .check:not(.check--done) .check__box::before{font-size:13px}
-.check--done .check__text{color:var(--muted)}
 
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{display:inline-flex;gap:8px;padding:3px 9px;border:1px solid var(--rule);border-radius:6px;font-size:12px;background:var(--bg)}
@@ -92,13 +92,14 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 .tag--new .tag__status{color:var(--accent-2)}
 
 .notes{display:flex;flex-direction:column;gap:8px}
-.note{font-size:13px;line-height:1.6;padding:10px 12px;background:var(--bg);border:1px solid var(--rule);border-radius:8px}
-.note::before{content:"// ";color:var(--muted)}
+.note{font-size:15px;line-height:1.6;padding:10px 14px;background:var(--bg);border:1px solid var(--rule);border-radius:8px}
 .colophon{margin-top:30px;color:var(--muted);font-size:12px}
 .colophon p::before{content:"$ ";color:var(--accent)}
 
 @media (max-width:900px){
   .layout{grid-template-columns:1fr}
-  .pipeline{grid-template-columns:1fr 1fr}
-  .step:nth-child(2)::after{display:none}
+}
+@media (max-width:560px){
+  .step{grid-template-columns:24px 1fr}
+  .step__detail{grid-column:2}
 }

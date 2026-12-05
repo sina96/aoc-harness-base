@@ -21,7 +21,11 @@ Both are self-contained and offline, in the theme from `.coach/config.toml` (`te
 1. Write `.coach/reports/day-<year>-<DD>.json` following `.coach/lib/reports/prototypes/sample-day.json` (keys: `meta`, `parts`, `understanding` in the learner's own words from the chat or notes, `pipeline`, `example` with `kind: "grid"` and `rows`, `ladder.used`, `edge_cases`, `concepts`, `language_notes`, and `review` and `lessons` from the notes' *Review* and *What I learned* when they exist). Set `meta.sample` to false.
 2. `python3 .coach/bin/coach.py report day .coach/reports/day-<year>-<DD>.json`
    It writes `<day folder>/reports/day-<year>-<DD>.html` when the pack gives each day its own folder, otherwise `.coach/reports/`. In an adopted repo with a mapped `[layout]`, pass `--out <their day folder>/reports/day-<year>-<DD>.html`. The file is gitignored, since it can hold example input.
-3. Give the path of the HTML file it prints. The grid view animates a BFS-style flood from `S`. For non-grid puzzles, leave out `example`, and the page shows the rest.
+3. Give the path of the HTML file it prints.
+
+Writing the data:
+- **Text fields** are short plain sentences. Wrap code, identifiers and literal values in backticks (`` `counts[id]++` ``): the page renders them as inline code. Keep each pipeline `detail` to one or two sentences about that step only.
+- **`example`** picks the figure by the input's shape: `kind: "grid"` with `rows` (animates a BFS-style flood from `S`); `kind: "bars"` with `bars: [{label, value, group?}]` for counts, frequencies or sizes (bars sharing a `group` get the same colour and a legend entry, two groups at most); `kind: "text"` with `lines` for a short trace, table or tree. All three take an optional `caption` and `note`. Charts and traces go here, never into `pipeline`. Leave `example` out when no figure helps.
 
 **Progress page**: `python3 .coach/bin/coach.py report progress`. It's built from state, the day folders on disk and `concepts.md`, and covers other language repos if the global profile is on.
 

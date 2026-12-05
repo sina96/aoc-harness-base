@@ -443,7 +443,7 @@ def progress_data() -> dict:
                     repos.append(repo_progress(p, label))
     return {
         "meta": {
-            "title": cfg["coach"].get("progress_title", "Advent of Code — progress"),
+            "title": cfg["coach"].get("progress_title", "Advent of Code progress"),
             "generated": dt.date.today().isoformat(),
             "languages": [r["label"] for r in repos],
         },

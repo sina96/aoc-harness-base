@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advent of Code — progress</title>
+<title>Advent of Code progress</title>
 <style>
 /* ---- base (shared by every theme) ---- */
 *,*::before,*::after{box-sizing:border-box}
@@ -20,13 +20,14 @@ ol,ul{margin:0;padding:0;list-style:none}
 .controls button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cell{transition:none}}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0}
-.stat{margin:0}.stat__label{font:12px/1.3 var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat{margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}.stat__label{font:12px/1.3 var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .stat__value{margin:4px 0 0;font:600 34px/1 var(--font-display);color:var(--ink)}
-.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.cal{display:grid;grid-template-columns:repeat(var(--cal-cols,6),minmax(0,1fr));gap:8px}
 .cal__day{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--rule);min-height:58px;opacity:.55}
 .cal__day.is-active{opacity:1}
 .cal__n{font:600 12px/1 var(--font-mono);color:var(--muted)}
-.cal__marks{display:flex;gap:4px;flex-wrap:wrap}
+.cal__marks{display:flex;gap:5px;flex-wrap:nowrap}
+.cal__key{margin:8px 0 0;font:12px/1.4 var(--font-mono);color:var(--muted)}
 .cal__mark{position:relative;width:16px;height:16px;border:1px solid var(--rule)}
 .cal__mark--both{background:var(--accent);border-color:var(--accent)}
 .cal__mark--one{background:linear-gradient(135deg,var(--accent) 50%,transparent 50%);border-color:var(--accent)}
@@ -38,24 +39,27 @@ ol,ul{margin:0;padding:0;list-style:none}
 .cal-legend--touched::before{border-style:dashed}
 .cal-legend--hint::before{width:6px;height:6px;border-radius:50%;border:0;background:var(--accent-2)}
 .bars{display:flex;flex-direction:column;gap:8px}
-.bar{display:grid;grid-template-columns:42px 1fr 28px;gap:8px;align-items:center;font:12px var(--font-mono)}
+.bar{display:grid;grid-template-columns:64px 1fr 28px;gap:8px;align-items:center;font:13px var(--font-mono)}
 .bar__id{color:var(--muted)}.bar__n{text-align:right}
 .bar__track{height:10px;border:1px solid var(--rule);position:relative}
 .bar__fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
 @media (max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.cal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* ---- theme ---- */
 /* Modern terminal — a calm, dark dev-tool aesthetic. Deliberately not AoC's green/gold. */
 :root{
-  --bg:#0e1116; --panel:#141922; --ink:#d7dee8; --muted:#6c7889; --rule:#252d3a; --faint:#1b222d;
+  --bg:#0e1116; --panel:#141922; --ink:#d7dee8; --muted:#8b97a8; --code-bg:#1f2735; --rule:#252d3a; --faint:#1b222d;
   --accent:#8ab4ff; --accent-2:#f5a97f; --ok:#9bdbb4;
-  --font-body:ui-monospace,"JetBrains Mono","SF Mono","Berkeley Mono",Menlo,monospace;
+  --font-body:system-ui,-apple-system,"Segoe UI","Inter",sans-serif;
   --font-display:ui-monospace,"JetBrains Mono","SF Mono",Menlo,monospace;
   --font-mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,monospace;
-  --cell:30px; --cell-gap:3px; --page-max:1160px; --body-size:14px;
+  --cell:30px; --cell-gap:3px; --page-max:1160px; --body-size:15px;
 }
 html{background:var(--bg)}
 body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233a 0,transparent 60%) no-repeat,var(--bg)}
 ::selection{background:var(--accent);color:var(--bg)}
+/* prose reads in the body font; the terminal chrome stays monospace */
+.masthead,.block__head,.rung,.ladder__note,.tag,.check__box,.legend,.controls,.colophon{font-family:var(--font-mono)}
 
 .masthead{margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
 .eyebrow{margin:0 0 10px;color:var(--muted)}
@@ -87,15 +91,14 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 .block__label::before{content:"# "}
 .block__body{padding:16px}
 
-.understanding{margin:0;font-size:15px;line-height:1.7;color:var(--ink)}
+.understanding{margin:0;font-size:17px;line-height:1.65;color:var(--ink)}
 .understanding::before{content:"> ";color:var(--accent)}
-.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.step{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);position:relative}
-.step:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:16px;z-index:1}
-.step__n{color:var(--muted);font-size:11px}
+.pipeline{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:28px 120px 1fr;gap:12px;align-items:baseline;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+.step__n{color:var(--muted);font:12px var(--font-mono)}
 .step__n::before{content:"0"}
-.step__name{color:var(--accent);font-weight:600}
-.step__detail{color:var(--muted);font-size:12px;line-height:1.5}
+.step__name{color:var(--accent);font:600 13px var(--font-mono)}
+.step__detail{font-size:15px;line-height:1.55}
 
 .figure{margin:0}
 .figure__frame{display:flex;justify-content:center;padding:18px;background:var(--bg);border-radius:8px;border:1px solid var(--rule);overflow:auto}
@@ -117,18 +120,17 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 .legend__item--path::before{background:var(--accent-2)}
 
 .ladder{display:flex;flex-direction:column;gap:4px}
-.rung{display:grid;grid-template-columns:30px 1fr;align-items:center;padding:6px 10px;border-radius:6px;color:var(--muted);font-size:13px}
+.rung{display:grid;grid-template-columns:30px 1fr;align-items:center;padding:6px 10px;border-radius:6px;color:var(--muted);font-size:14px}
 .rung--used{color:var(--ink);background:color-mix(in srgb,var(--accent),transparent 90%)}
 .rung--used .rung__id{color:var(--accent)}
 .rung--top{box-shadow:inset 2px 0 0 var(--accent)}
 .ladder__note{margin:10px 0 0;font-size:12px;color:var(--muted)}
 
-.check{display:grid;grid-template-columns:30px 1fr;gap:6px;padding:4px 0;font-size:13px}
+.check{display:grid;grid-template-columns:30px 1fr;gap:6px;padding:5px 0;font-size:14px;line-height:1.5}
 .check__box::before{content:"[ ]";color:var(--muted)}
 .check__box{font-size:0;white-space:nowrap}
 .check--done .check__box::before{content:"[x]";color:var(--ok);font-size:13px}
 .check:not(.check--done) .check__box::before{font-size:13px}
-.check--done .check__text{color:var(--muted)}
 
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{display:inline-flex;gap:8px;padding:3px 9px;border:1px solid var(--rule);border-radius:6px;font-size:12px;background:var(--bg)}
@@ -138,15 +140,16 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 .tag--new .tag__status{color:var(--accent-2)}
 
 .notes{display:flex;flex-direction:column;gap:8px}
-.note{font-size:13px;line-height:1.6;padding:10px 12px;background:var(--bg);border:1px solid var(--rule);border-radius:8px}
-.note::before{content:"// ";color:var(--muted)}
+.note{font-size:15px;line-height:1.6;padding:10px 14px;background:var(--bg);border:1px solid var(--rule);border-radius:8px}
 .colophon{margin-top:30px;color:var(--muted);font-size:12px}
 .colophon p::before{content:"$ ";color:var(--accent)}
 
 @media (max-width:900px){
   .layout{grid-template-columns:1fr}
-  .pipeline{grid-template-columns:1fr 1fr}
-  .step:nth-child(2)::after{display:none}
+}
+@media (max-width:560px){
+  .step{grid-template-columns:24px 1fr}
+  .step__detail{grid-column:2}
 }
 
 </style>
@@ -155,7 +158,7 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 <div class="page" id="app"></div>
 <script id="coach-data" type="application/json">{
  "meta": {
-  "title": "Advent of Code — progress",
+  "title": "Advent of Code progress",
   "generated": "2026-11-28",
   "languages": [
    "go",
@@ -308,7 +311,7 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 
   /* ---- masthead ---- */
   app.appendChild(h("header", { class: "masthead" }, [
-    h("p", { class: "eyebrow", text: "Advent of Code · progress" }),
+    h("p", { class: "eyebrow", text: ["AoC Coach"].concat(Object.keys(years).sort().reverse()).join(" · ") }),
     h("h1", { class: "title", text: data.meta.title }),
     h("div", { class: "meta" }, data.meta.languages.map(function (l) { return h("span", { class: "chip chip--lang", text: l }); }))
   ]));
@@ -333,6 +336,7 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
     var total = Number(y) >= 2025 ? 12 : 25;
     var langs = data.meta.languages;
     var grid = h("ol", { class: "cal" });
+    grid.style.setProperty("--cal-cols", total === 12 ? "6" : "5");
     for (var d = 1; d <= total; d++) {
       var entry = years[y][d] || {};
       var marks = langs.map(function (l) {
@@ -357,8 +361,9 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
         h("li", { class: "legend__item cal-legend cal-legend--both", text: "both parts" }),
         h("li", { class: "legend__item cal-legend cal-legend--one", text: "part 1" }),
         h("li", { class: "legend__item cal-legend cal-legend--touched", text: "in progress / on disk" }),
-        h("li", { class: "legend__item cal-legend cal-legend--hint", text: "dot = highest hint used" })
-      ])
+        h("li", { class: "legend__item cal-legend cal-legend--hint", text: "dot = hints used" })
+      ]),
+      langs.length > 1 ? h("p", { class: "cal__key", text: "Squares, left to right: " + langs.join(", ") }) : null
     ]));
   });
   if (!Object.keys(years).length) {
@@ -367,7 +372,7 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
 
   /* ---- hints used ---- */
   var maxC = Math.max.apply(null, rungCounts.concat([noHintParts, 1]));
-  var bars = [["none", noHintParts, "solved without hints"]].concat(rungCounts.map(function (c, i) { return ["L" + i, c, RUNG[i]]; }));
+  var bars = [["no hints", noHintParts, "solved without hints"]].concat(rungCounts.map(function (c, i) { return ["L" + i, c, RUNG[i]]; }));
   aside.appendChild(section("hints", "Hints used", "§2", [
     h("ul", { class: "bars" }, bars.map(function (b) {
       var bar = h("span", { class: "bar__fill" });

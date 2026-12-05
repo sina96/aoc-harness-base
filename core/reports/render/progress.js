@@ -46,7 +46,7 @@
 
   /* ---- masthead ---- */
   app.appendChild(h("header", { class: "masthead" }, [
-    h("p", { class: "eyebrow", text: "Advent of Code · progress" }),
+    h("p", { class: "eyebrow", text: ["AoC Coach"].concat(Object.keys(years).sort().reverse()).join(" · ") }),
     h("h1", { class: "title", text: data.meta.title }),
     h("div", { class: "meta" }, data.meta.languages.map(function (l) { return h("span", { class: "chip chip--lang", text: l }); }))
   ]));
@@ -71,6 +71,7 @@
     var total = Number(y) >= 2025 ? 12 : 25;
     var langs = data.meta.languages;
     var grid = h("ol", { class: "cal" });
+    grid.style.setProperty("--cal-cols", total === 12 ? "6" : "5");
     for (var d = 1; d <= total; d++) {
       var entry = years[y][d] || {};
       var marks = langs.map(function (l) {
@@ -95,8 +96,9 @@
         h("li", { class: "legend__item cal-legend cal-legend--both", text: "both parts" }),
         h("li", { class: "legend__item cal-legend cal-legend--one", text: "part 1" }),
         h("li", { class: "legend__item cal-legend cal-legend--touched", text: "in progress / on disk" }),
-        h("li", { class: "legend__item cal-legend cal-legend--hint", text: "dot = highest hint used" })
-      ])
+        h("li", { class: "legend__item cal-legend cal-legend--hint", text: "dot = hints used" })
+      ]),
+      langs.length > 1 ? h("p", { class: "cal__key", text: "Squares, left to right: " + langs.join(", ") }) : null
     ]));
   });
   if (!Object.keys(years).length) {
@@ -105,7 +107,7 @@
 
   /* ---- hints used ---- */
   var maxC = Math.max.apply(null, rungCounts.concat([noHintParts, 1]));
-  var bars = [["none", noHintParts, "solved without hints"]].concat(rungCounts.map(function (c, i) { return ["L" + i, c, RUNG[i]]; }));
+  var bars = [["no hints", noHintParts, "solved without hints"]].concat(rungCounts.map(function (c, i) { return ["L" + i, c, RUNG[i]]; }));
   aside.appendChild(section("hints", "Hints used", "§2", [
     h("ul", { class: "bars" }, bars.map(function (b) {
       var bar = h("span", { class: "bar__fill" });

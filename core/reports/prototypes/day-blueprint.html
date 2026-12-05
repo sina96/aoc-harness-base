@@ -19,15 +19,31 @@ ol,ul{margin:0;padding:0;list-style:none}
 .controls input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
 .controls button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cell{transition:none}}
+.code{font-family:var(--font-mono);font-size:.9em;padding:.08em .38em;border-radius:4px;background:var(--code-bg,rgba(127,127,127,.18));white-space:nowrap}
+.understanding,.note,.step__detail,.figure__note{overflow-wrap:anywhere}
+.understanding,.notes,.figure__note{max-width:72ch}
+.check__tag{display:inline-block;margin-left:8px;font:600 10px/1.6 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:7ch 1fr 4ch;gap:12px;align-items:center;font:13px/1.2 var(--font-mono)}
+.bar__track{height:14px;background:var(--faint);border-radius:2px;overflow:hidden}
+.bar__fill{display:block;height:100%;background:var(--muted)}
+.bar__fill--g0{background:var(--accent)}
+.bar__fill--g1{background:var(--accent-2)}
+.bar__value{text-align:right;color:var(--muted)}
+.legend__item--g0::before{background:var(--accent)!important;border-color:var(--accent)!important}
+.legend__item--g1::before{background:var(--accent-2)!important;border-color:var(--accent-2)!important}
+.figure__pre{margin:0;font:13px/1.5 var(--font-mono);white-space:pre;color:var(--ink)}
+.figure__frame--text{justify-content:flex-start}
+.figure__note{margin-top:12px;font-size:.95em;color:var(--muted)}
 /* ---- theme ---- */
 /* Blueprint — technical drawing on cyanotype paper. */
 :root{
-  --bg:#123f6b; --ink:#e9f2ff; --muted:#9fbde0; --rule:rgba(233,242,255,.55); --faint:rgba(233,242,255,.14);
+  --bg:#123f6b; --panel:#0f3860; --ink:#f2f7ff; --muted:#b9d0ea; --code-bg:rgba(233,242,255,.12); --rule:rgba(233,242,255,.55); --faint:rgba(233,242,255,.14);
   --accent:#ffcf5a; --accent-2:#ff8a5c;
   --font-body:"Avenir Next","Avenir","Segoe UI",system-ui,sans-serif;
   --font-display:"Avenir Next Condensed","DIN Condensed","Arial Narrow",sans-serif;
   --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
-  --cell:32px; --cell-gap:0px; --page-max:1180px;
+  --cell:32px; --cell-gap:0px; --page-max:1180px; --body-size:16px;
 }
 body{
   background-color:var(--bg);
@@ -44,7 +60,7 @@ body{
 .page::after{content:"";position:absolute;inset:22px 14px;border:.5px solid var(--faint);pointer-events:none}
 
 /* title block, like the corner of an engineering sheet */
-.masthead{display:grid;grid-template-columns:1fr auto;gap:0;border:1.5px solid var(--rule);margin:8px 0 36px}
+.masthead{display:grid;grid-template-columns:1fr auto;gap:0;border:1.5px solid var(--rule);margin:8px 0 36px;background:var(--panel)}
 .eyebrow{grid-column:1/-1;margin:0;padding:8px 14px;border-bottom:1px solid var(--rule);font:600 12px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .title{padding:18px 14px 20px;font:700 clamp(30px,5vw,54px)/1 var(--font-display);text-transform:uppercase;letter-spacing:.04em}
 .meta{display:flex;flex-direction:column;justify-content:stretch;border-left:1px solid var(--rule);min-width:240px}
@@ -61,22 +77,21 @@ body{
 
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px}
 .col{display:flex;flex-direction:column;gap:32px}
-.block{position:relative;border:1px solid var(--rule);padding:22px 18px 18px}
+.block{position:relative;border:1px solid var(--rule);padding:26px 22px 20px;background:var(--panel)}
 .block::before,.block::after{content:"";position:absolute;width:10px;height:10px;border:1.5px solid var(--accent)}
 .block::before{top:-5px;left:-5px;border-right:0;border-bottom:0}
 .block::after{bottom:-5px;right:-5px;border-left:0;border-top:0}
-.block__head{position:absolute;top:-10px;left:14px;display:flex;gap:8px;align-items:center;background:var(--bg);padding:0 8px}
+.block__head{position:absolute;top:-10px;left:14px;display:flex;gap:8px;align-items:center;background:var(--panel);padding:0 8px}
 .block__fig{font:700 11px/1 var(--font-mono);color:var(--accent);letter-spacing:.1em}
-.block__label{font:700 12px/1 var(--font-display);letter-spacing:.2em;text-transform:uppercase}
+.block__label{font:700 14px/1 var(--font-display);letter-spacing:.16em;text-transform:uppercase}
 
 .understanding{margin:0;font-size:18px;line-height:1.6}
-.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s}
-.step{position:relative;padding:12px 18px 12px 12px;border-left:1px dashed var(--rule);display:flex;flex-direction:column;gap:4px}
-.step:first-child{border-left:0;padding-left:0}
-.step:not(:last-child)::after{content:"→";position:absolute;right:-6px;top:10px;color:var(--accent);font-family:var(--font-mono)}
-.step__n{font:700 10px/1 var(--font-mono);color:var(--accent)}
-.step__name{font:700 15px/1.1 var(--font-display);letter-spacing:.14em;text-transform:uppercase}
-.step__detail{font-size:13px;color:var(--muted)}
+.pipeline{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:28px 130px 1fr;gap:12px;align-items:baseline;padding:11px 0;border-top:1px dashed var(--faint)}
+.step:first-child{border-top:0;padding-top:0}
+.step__n{font:700 12px/1 var(--font-mono);color:var(--accent)}
+.step__name{font:700 15px/1.2 var(--font-display);letter-spacing:.12em;text-transform:uppercase}
+.step__detail{font-size:15px;line-height:1.55}
 
 .figure{margin:0}
 .figure__frame{padding:16px;border:1px dashed var(--rule);display:flex;justify-content:center;overflow:auto}
@@ -98,7 +113,7 @@ body{
 .legend__item--path::before{background:var(--accent);border-color:var(--accent)}
 
 .ladder{display:flex;flex-direction:column}
-.rung{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--faint);color:var(--muted);font-size:14px}
+.rung{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--faint);color:var(--muted);font-size:15px}
 .rung__id{font:700 12px var(--font-mono);width:24px}
 .rung--used{color:var(--ink)}
 .rung--used .rung__id{color:var(--accent)}
@@ -106,27 +121,29 @@ body{
 .rung--top .rung__name::after{content:"  ◂ you are here";white-space:nowrap;font:11px var(--font-mono);color:var(--accent)}
 .ladder__note{margin:12px 0 0;font:11px/1.4 var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 
-.check{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:6px 0;font-size:14px}
+.check{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:7px 0;font-size:15px;line-height:1.45}
 .check__box{width:16px;height:16px;border:1px solid var(--rule);display:grid;place-items:center;font:700 11px var(--font-mono);color:var(--accent);margin-top:3px}
-.check--done .check__text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--rule)}
+.check--done .check__box{background:var(--accent);border-color:var(--accent);color:var(--panel)}
 
 .tags{display:flex;flex-direction:column;gap:6px}
-.tag{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--faint);font-size:14px}
+.tag{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--faint);font-size:15px}
 .tag__status{font:700 10px/1.8 var(--font-mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
 .tag--new .tag__status{color:var(--accent-2)}
 .tag--learning .tag__status{color:var(--accent)}
 
 .notes{display:flex;flex-direction:column;gap:10px}
-.note{font:13px/1.55 var(--font-mono);padding-left:16px;position:relative}
+.note{font-size:15px;line-height:1.6;padding-left:18px;position:relative}
 .note::before{content:"—";position:absolute;left:0;color:var(--accent)}
-.colophon{margin-top:40px;font:11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.colophon{margin-top:40px;font:12px/1.5 var(--font-mono);letter-spacing:.04em;color:var(--muted)}
 
 @media (max-width:860px){
   .layout{grid-template-columns:1fr}
   .masthead{grid-template-columns:1fr}
   .meta{border-left:0;border-top:1px solid var(--rule)}
-  .pipeline{grid-template-columns:1fr 1fr}
-  .step:nth-child(3){border-left:0;padding-left:0}
+}
+@media (max-width:560px){
+  .step{grid-template-columns:24px 1fr}
+  .step__detail{grid-column:2}
 }
 
 </style>
@@ -250,6 +267,14 @@ body{
  "language_notes": [
   "bytes.Split(input, []byte(\"\\n\")) gives you a [][]byte grid without copying.",
   "A slice plus a head index works as a queue; avoid q = q[1:] in hot loops if you also append a lot."
+ ],
+ "review": [
+  "BFS from S with a visited set fits the puzzle: O(rows × cols) time and space.",
+  "Room to improve: keep the four directions in one slice of offsets instead of repeating the bounds check."
+ ],
+ "lessons": [
+  "I marked cells as visited when popping them, so some were queued twice. Marking on push fixed it.",
+  "A slice of [2]int plus a head index works as a queue without reslicing."
  ]
 }</script>
 <script>
@@ -272,6 +297,14 @@ body{
     return el;
   }
   function pad(n) { return String(n).padStart(2, "0"); }
+  /* `backticks` in any text field become inline code; the rest stays plain text. */
+  function rich(text) {
+    return String(text == null ? "" : text).split(/`([^`]+)`/).map(function (part, i) {
+      return i % 2 ? h("code", { class: "code", text: part }) : part;
+    }).filter(function (part) { return part !== ""; });
+  }
+  var figN = 0;
+  function nextFig() { return "§" + (++figN); }
   function section(key, label, fig, body) {
     return h("section", { class: "block block--" + key }, [
       h("header", { class: "block__head" }, [
@@ -310,20 +343,58 @@ body{
   app.appendChild(main);
 
   /* ---- understanding ---- */
-  primary.appendChild(section("understanding", "In your words", "§1", [
-    h("p", { class: "understanding", text: data.understanding })
+  primary.appendChild(section("understanding", "In your words", nextFig(), [
+    h("p", { class: "understanding" }, rich(data.understanding))
   ]));
 
   /* ---- pipeline ---- */
-  primary.appendChild(section("pipeline", "Breakdown", "§2", [
+  primary.appendChild(section("pipeline", "Breakdown", nextFig(), [
     h("ol", { class: "pipeline" }, data.pipeline.map(function (s, i) {
       return h("li", { class: "step" }, [
         h("span", { class: "step__n", text: String(i + 1) }),
         h("span", { class: "step__name", text: s.step }),
-        h("span", { class: "step__detail", text: s.detail })
+        h("span", { class: "step__detail" }, rich(s.detail))
       ]);
     }))
   ]));
+
+  /* ---- example as a bar chart (counts, frequencies, sizes) ---- */
+  if (data.example && data.example.kind === "bars") {
+    var bars = data.example.bars || [];
+    var maxV = Math.max.apply(null, bars.map(function (b) { return Number(b.value) || 0; }).concat([1]));
+    var groups = [];
+    bars.forEach(function (b) { if (b.group && groups.indexOf(b.group) < 0) groups.push(b.group); });
+    primary.appendChild(section("example", data.example.caption || "Example", "Fig. 1", [
+      h("figure", { class: "figure" }, [
+        h("ol", { class: "bars", role: "img", "aria-label": data.example.caption || "Bar chart of the example" }, bars.map(function (b) {
+          var g = groups.indexOf(b.group);
+          var fill = h("span", { class: "bar__fill" + (g >= 0 ? " bar__fill--g" + (g % 2) : "") });
+          fill.style.width = (100 * (Number(b.value) || 0) / maxV).toFixed(1) + "%";
+          return h("li", { class: "bar" }, [
+            h("span", { class: "bar__label", text: b.label }),
+            h("span", { class: "bar__track" }, [fill]),
+            h("span", { class: "bar__value", text: String(b.value) })
+          ]);
+        })),
+        groups.length ? h("ul", { class: "legend" }, groups.map(function (g, i) {
+          return h("li", { class: "legend__item legend__item--g" + (i % 2), text: g });
+        })) : null,
+        data.example.note ? h("figcaption", { class: "figure__note" }, rich(data.example.note)) : null
+      ])
+    ]));
+  }
+
+  /* ---- example as preformatted text (a trace, a small table, a tree) ---- */
+  if (data.example && data.example.kind === "text") {
+    primary.appendChild(section("example", data.example.caption || "Example", "Fig. 1", [
+      h("figure", { class: "figure" }, [
+        h("div", { class: "figure__frame figure__frame--text" }, [
+          h("pre", { class: "figure__pre", text: (data.example.lines || []).join("\n") })
+        ]),
+        data.example.note ? h("figcaption", { class: "figure__note" }, rich(data.example.note)) : null
+      ])
+    ]));
+  }
 
   /* ---- example grid with BFS frontier ---- */
   if (data.example && data.example.kind === "grid") {
@@ -403,9 +474,19 @@ body{
     ]));
   }
 
+  /* ---- review, lessons, language notes ---- */
+  function noteList(items) {
+    return h("ul", { class: "notes" }, items.map(function (n) { return h("li", { class: "note" }, rich(n)); }));
+  }
+  if (data.review && data.review.length) primary.appendChild(section("review", "Review", nextFig(), [noteList(data.review)]));
+  if (data.lessons && data.lessons.length) primary.appendChild(section("lessons", "What I learned", nextFig(), [noteList(data.lessons)]));
+  if (data.language_notes && data.language_notes.length) {
+    primary.appendChild(section("lang", m.language + " notes", nextFig(), [noteList(data.language_notes)]));
+  }
+
   /* ---- aside: ladder ---- */
   var used = data.ladder.used;
-  aside.appendChild(section("ladder", "Hint ladder", "§3", [
+  aside.appendChild(section("ladder", "Hint ladder", nextFig(), [
     h("ol", { class: "ladder" }, data.ladder.levels.slice().reverse().map(function (l) {
       var n = Number(l.id.slice(1));
       return h("li", { class: "rung" + (n <= used ? " rung--used" : "") + (n === used ? " rung--top" : "") }, [
@@ -417,18 +498,19 @@ body{
   ]));
 
   /* ---- aside: edge cases ---- */
-  aside.appendChild(section("edges", "Edge cases", "§4", [
+  aside.appendChild(section("edges", "Edge cases", nextFig(), [
     h("ul", { class: "checks" }, data.edge_cases.map(function (e) {
       return h("li", { class: "check" + (e.checked ? " check--done" : "") }, [
         h("span", { class: "check__box", "aria-hidden": "true", text: e.checked ? "✓" : "" }),
-        h("span", { class: "check__text", text: e.text }),
-        h("span", { class: "sr", text: e.checked ? "(handled)" : "(open)" })
+        h("span", { class: "check__text" }, rich(e.text).concat([
+          e.checked ? h("span", { class: "check__tag", text: "handled" }) : h("span", { class: "sr", text: "(open)" })
+        ]))
       ]);
     }))
   ]));
 
   /* ---- aside: concepts ---- */
-  aside.appendChild(section("concepts", "Concepts", "§5", [
+  aside.appendChild(section("concepts", "Concepts", nextFig(), [
     h("ul", { class: "tags" }, data.concepts.map(function (c) {
       return h("li", { class: "tag tag--" + c.status }, [
         h("span", { class: "tag__name", text: c.name }),
@@ -436,13 +518,6 @@ body{
       ]);
     }))
   ]));
-
-  /* ---- language notes ---- */
-  if (data.language_notes && data.language_notes.length) {
-    primary.appendChild(section("lang", m.language + " notes", "§6", [
-      h("ul", { class: "notes" }, data.language_notes.map(function (n) { return h("li", { class: "note", text: n }); }))
-    ]));
-  }
 
   app.appendChild(h("footer", { class: "colophon" }, [
     h("p", { text: "Made by AoC Coach from your notes and the example input. No puzzle text included. Generated " + m.generated + "." })
