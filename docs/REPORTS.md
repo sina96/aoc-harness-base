@@ -19,13 +19,14 @@ Drawings follow your hint rung. Below L2 they show the shape of the problem, and
 
 ## HTML pages (on request)
 
-Both pages are single self-contained files that open offline, saved to `.coach/reports/` (gitignored).
+Both pages are single self-contained files that open offline and are gitignored. The day breakdown is saved in the day's folder (`<day folder>/reports/day-<year>-<DD>.html`) when your language gives each day its own folder, and in `.coach/reports/` otherwise. The progress page is saved in `.coach/reports/`. When you finish a day, the coach offers the day breakdown as part of the wrap-up.
 
 **Day breakdown** (*"make an HTML breakdown for today"*):
 - your understanding, in your own words;
 - the input → parse → model → question pipeline;
 - an animated example grid (play/scrub; `?step=N` opens it at a given step);
-- hints used, edge cases, concepts touched, and language notes.
+- hints used, edge cases, concepts touched, and language notes;
+- the review of your solution and what you learned, when your notes have them.
 
 **Progress page** (*"show my progress page"*): a calendar per year, parts solved, the hint rungs you used, and your concept log, with several languages side by side if the global profile is on. Meant for sharing.
 

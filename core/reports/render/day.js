@@ -189,6 +189,18 @@
     ]));
   }
 
+  /* ---- review and lessons (optional, from the day's wrap-up) ---- */
+  if (data.review && data.review.length) {
+    primary.appendChild(section("review", "Review", "§7", [
+      h("ul", { class: "notes" }, data.review.map(function (n) { return h("li", { class: "note", text: n }); }))
+    ]));
+  }
+  if (data.lessons && data.lessons.length) {
+    primary.appendChild(section("lessons", "What I learned", "§8", [
+      h("ul", { class: "notes" }, data.lessons.map(function (n) { return h("li", { class: "note", text: n }); }))
+    ]));
+  }
+
   app.appendChild(h("footer", { class: "colophon" }, [
     h("p", { text: "Made by AoC Coach from your notes and the example input. No puzzle text included. Generated " + m.generated + "." })
   ]));

@@ -56,5 +56,13 @@
   "language_notes": [
     "bytes.Split(input, []byte(\"\\n\")) gives you a [][]byte grid without copying.",
     "A slice plus a head index works as a queue; avoid q = q[1:] in hot loops if you also append a lot."
+  ],
+  "review": [
+    "BFS from S with a visited set fits the puzzle: O(rows × cols) time and space.",
+    "Room to improve: keep the four directions in one slice of offsets instead of repeating the bounds check."
+  ],
+  "lessons": [
+    "I marked cells as visited when popping them, so some were queued twice. Marking on push fixed it.",
+    "A slice of [2]int plus a head index works as a queue without reslicing."
   ]
 }

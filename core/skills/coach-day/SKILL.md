@@ -43,6 +43,9 @@ Once the learner's restatement holds up, offer once, in one line, to write a sho
 
 Keep it in your own and the learner's words: puzzle text stays out of notes, as with inputs. When a notes file exists, keep it current as the day goes: their approach once they've shared it, the quick review's points after a solve, and one or two lines of what they learned at the end, each written after a short "add this to your notes?" the first time.
 
+### Part 2 arrives
+When the learner pastes or describes part 2 and a notes file exists, update the notes in the same turn, without asking: label the existing puzzle summary `Part 1:` and add a `Part 2:` paragraph in their words (what changes, what the answer is now), plus any new edge cases. Say in one line that you updated the notes. Then run the same understanding check as for part 1. When there are no notes yet, this is the moment to make the day-notes offer, if it hasn't been made.
+
 A **summary or breakdown on request** follows the hints used so far: the structure (input → parse → model → question), plus the technique once rung L2 has been reached. Offer a visualization (skill **coach-viz**) when the input is a grid, graph or interval set and the `visualize` toggle allows it.
 
 ## While they work
@@ -52,9 +55,17 @@ Answer what they ask, at the rung they ask for (skill **coach-hint**). Language 
 Run `python3 .coach/bin/coach.py solved <part>`. If `post_solve_review` is `offer`, add one line: "Want a quick review?" (skill **coach-review**). Part 2 starts back at L0.
 
 ## When the day is done
-After part 2, `solved 2` prints a `next:` line (also `python3 .coach/bin/coach.py next`). Use it to suggest one next step, in a line or two:
-- **The next day is out:** encourage starting it, or carrying on where its files are if it's already started.
-- **Not out yet:** say when it unlocks, then offer the one or two things that fit the learner's goal in `profile.md`: tests for the edge cases (skill **coach-test**), a review if they skipped it, a recap of the pattern the day used (`.coach/docs/recap.md`), a stretch (make it faster, handle a bigger input, rewrite one part more idiomatically), or a day from an older year.
-- **The year is complete:** congratulate them, offer a progress page, and suggest an older year.
+After part 2, `solved 2` prints a `next:` line (also `python3 .coach/bin/coach.py next`). Wrap the day up in three steps, one question at a time, each waiting for the learner's answer:
 
-The day ends when the learner says so, wherever they stopped.
+1. **Lessons and assessment.** Ask in one line: "Want me to add the day's lessons and an assessment of your solution to the notes?" On yes, read their final code, the conversation and `.coach/profile.md`, and write (creating the notes file if needed):
+   - **What I learned:** 2–4 bullets in the learner's voice, drawn from *their* experience today: the bugs they hit and how they found them, the idea that unlocked a part, and contrasts with the languages they already know (from `profile.md`). Each bullet names the concrete thing (the function, the type, the mistake).
+   - **Review:** an assessment of the solution: what works and why (fit of the approach, time and space complexity for the input size), then the room for improvement, ranked by learning value (correctness risks first, then idioms and structure, then performance). Follow skill **coach-review** for depth and standards; merge with points already under *Review* from a part-1 review.
+2. **HTML report.** Ask in one line: "Want an HTML report of the day in the day's folder?" On yes, follow skill **coach-viz** (day breakdown). It lands in `<day folder>/reports/day-<year>-<DD>.html`.
+3. **What's next.** Close with a short handoff, in two or three lines:
+   - **How the next day starts**, from the `next:` line:
+     - *The next day is out:* tell them what to say to start it, e.g. "day <N>" or paste the puzzle, or that its files already exist and you'll pick up from there.
+     - *Not out yet:* say when it unlocks, then offer the one or two things that fit the learner's goal in `profile.md`: tests for the edge cases (skill **coach-test**), a recap of the pattern the day used (`.coach/docs/recap.md`), a stretch (make it faster, handle a bigger input, rewrite one part more idiomatically), or a day from an older year.
+     - *The year is complete:* congratulate them, offer a progress page, and suggest an older year.
+   - **Fresh session or not.** Recommend a fresh session for the next day: the coach's state, notes, profile and code are all in the repo, so nothing is lost, and a clean context keeps answers fast and focused. Staying in this session suits a short follow-up on today (a stretch, a test, a question). Name the harness's way to start fresh when you know it (`/clear` in Claude Code, `/new` in Codex and Pi).
+
+The day ends when the learner says so, wherever they stopped: when they skip a step, go straight to the next.

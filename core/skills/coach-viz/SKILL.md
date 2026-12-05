@@ -18,8 +18,9 @@ Pick by shape. `.coach/pack/viz.md` has language-specific print helpers.
 Both are self-contained and offline, in the theme from `.coach/config.toml` (`terminal` by default; `blueprint`, `editorial`, or the learner's own `.coach/theme.css`).
 
 **Day breakdown**: write the data, then render it.
-1. Write `.coach/reports/day-<year>-<DD>.json` following `.coach/lib/reports/prototypes/sample-day.json` (keys: `meta`, `parts`, `understanding` in the learner's own words from the chat or notes, `pipeline`, `example` with `kind: "grid"` and `rows`, `ladder.used`, `edge_cases`, `concepts`, `language_notes`). Set `meta.sample` to false.
+1. Write `.coach/reports/day-<year>-<DD>.json` following `.coach/lib/reports/prototypes/sample-day.json` (keys: `meta`, `parts`, `understanding` in the learner's own words from the chat or notes, `pipeline`, `example` with `kind: "grid"` and `rows`, `ladder.used`, `edge_cases`, `concepts`, `language_notes`, and `review` and `lessons` from the notes' *Review* and *What I learned* when they exist). Set `meta.sample` to false.
 2. `python3 .coach/bin/coach.py report day .coach/reports/day-<year>-<DD>.json`
+   It writes `<day folder>/reports/day-<year>-<DD>.html` when the pack gives each day its own folder, otherwise `.coach/reports/`. In an adopted repo with a mapped `[layout]`, pass `--out <their day folder>/reports/day-<year>-<DD>.html`. The file is gitignored, since it can hold example input.
 3. Give the path of the HTML file it prints. The grid view animates a BFS-style flood from `S`. For non-grid puzzles, leave out `example`, and the page shows the rest.
 
 **Progress page**: `python3 .coach/bin/coach.py report progress`. It's built from state, the day folders on disk and `concepts.md`, and covers other language repos if the global profile is on.

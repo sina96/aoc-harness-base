@@ -15,7 +15,8 @@ Agent and learner commands:
   next                             is the next day out yet, and has it been started?
   toured                           record that the learner has had the repo tour
   new-day YEAR DAY                 scaffold a day from the language pack (never overwrites)
-  report day DATA.json [--theme T] render the day breakdown page
+  report day DATA.json [--theme T] [--out PATH]
+                                   render the day breakdown page (default: the day folder)
   report progress [--theme T]      render the progress page
   doctor                           check the toolchain and list global agent config that also loads here
   update [--ref REF]               refresh the coach (vendor: re-install from its source; plugin: how to update)
@@ -74,10 +75,25 @@ def next_info(year: int, day: int, now: dt.datetime | None = None) -> str:
     if now < unlock:
         mins = int((unlock - now).total_seconds() // 60)
         return f"next: {year} day {nd:02d} unlocks in {mins // 60}h {mins % 60:02d}m (midnight US Eastern)."
-    layout = lib.load_pack().get("layout", {})
-    day_dir = layout.get("day_dir", "{year}/day{day2}").format(year=year, day=nd, day2=f"{nd:02d}")
-    started = (lib.ROOT / day_dir).exists()
-    return f"next: {year} day {nd:02d} is out" + (f" and already started in {day_dir}." if started else ".")
+    folder = day_dir(year, nd)
+    started = (lib.ROOT / folder).exists()
+    return f"next: {year} day {nd:02d} is out" + (f" and already started in {folder}." if started else ".")
+
+
+def day_dir(year: int, day: int) -> str:
+    """The pack's folder for YEAR/DAY, relative to the repo root."""
+    template = lib.load_pack().get("layout", {}).get("day_dir", "{year}/day{day2}")
+    return template.format(year=year, day=day, day2=f"{day:02d}")
+
+
+def day_report_path(year: int, day: int) -> pathlib.Path:
+    """Day reports go in DAY_FOLDER/reports/ when the pack gives each day its own folder, else .coach/reports/."""
+    name = f"day-{year}-{day:02d}.html"
+    template = lib.load_pack().get("layout", {}).get("day_dir", "{year}/day{day2}")
+    folder = lib.ROOT / day_dir(year, day)
+    if "{day" in template and folder.is_dir():
+        return folder / "reports" / name
+    return lib.COACH / "reports" / name
 
 
 def require_day(state):
@@ -353,8 +369,9 @@ def theme_args(theme: str | None) -> list[str]:
 
 def run_build(kind: str, data_path: pathlib.Path, out: pathlib.Path, theme: str | None) -> str:
     cmd = [sys.executable, str(reports_kit() / "build.py"), kind, str(data_path), str(out), *theme_args(theme)]
+    out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
-    return str(out.relative_to(lib.ROOT))
+    return str(out.relative_to(lib.ROOT)) if out.is_relative_to(lib.ROOT) else str(out)
 
 
 def parse_concepts() -> list[dict]:
@@ -597,6 +614,7 @@ def main(argv=None) -> int:
     p.add_argument("kind", choices=["day", "progress"])
     p.add_argument("data", nargs="?")
     p.add_argument("--theme")
+    p.add_argument("--out", help="day report path (default: DAY_FOLDER/reports/day-YYYY-DD.html)")
     sub.add_parser("progress-data")
     sub.add_parser("next")
     sub.add_parser("toured")
@@ -677,7 +695,12 @@ def main(argv=None) -> int:
                 sys.exit("report day needs DATA.json (see .coach/lib/reports/prototypes/sample-day.json)")
             data = json.loads(pathlib.Path(a.data).read_text(encoding="utf-8"))
             m = data.get("meta", {})
-            out = out_dir / f"day-{m.get('year', 'x')}-{int(m.get('day', 0)):02d}.html"
+            if a.out:
+                out = pathlib.Path(a.out).resolve()
+            elif str(m.get("year", "")).isdigit() and int(m.get("day", 0)):
+                out = day_report_path(int(m["year"]), int(m["day"]))
+            else:
+                out = out_dir / f"day-{m.get('year', 'x')}-{int(m.get('day', 0)):02d}.html"
             print(run_build("day", pathlib.Path(a.data), out, a.theme))
         else:
             out_dir.mkdir(parents=True, exist_ok=True)

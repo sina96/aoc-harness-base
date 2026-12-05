@@ -257,6 +257,7 @@ def gitignore_block(pack: dict, cfg: dict, plugin: bool = False) -> str:
         ".coach/state.json",
         ".coach/profile.md",
         ".coach/reports/",
+        "**/reports/day-*.html",
         ".coach/.last-fetch",
         ".coach/*.tmp",
         ".coach/bin/__pycache__/",
