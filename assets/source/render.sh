@@ -14,7 +14,24 @@ render day 560
 render ladder 550
 render install 520
 render setup 640
-# three-theme gallery (run after re-taking the day-*.png screenshots)
+# report screenshots: the prototype pages in core/reports/prototypes/, full height at 1280px wide
+PROTO="$HERE/../../core/reports/prototypes"
+shot() { # prototype name
+  TMPH="$(mktemp -d)"
+  sed 's#</body>#<script>document.title=Math.ceil(document.documentElement.scrollHeight)</script></body>#' \
+    "$PROTO/$1.html" >"$TMPH/page.html"
+  H=$("$CHROME" --headless=new --disable-gpu --window-size=1280,800 --dump-dom "file://$TMPH/page.html" 2>/dev/null |
+    sed -n 's/.*<title>\([0-9]*\)<\/title>.*/\1/p')
+  rm -rf "$TMPH"
+  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
+    --window-size="1280,${H:-1400}" --screenshot="$OUT/$1.png" "file://$PROTO/$1.html" 2>/dev/null
+  echo "assets/$1.png"
+}
+shot day-terminal
+shot day-blueprint
+shot day-editorial
+shot progress-terminal
+# three-theme gallery (built from the day-*.png screenshots above)
 "$CHROME" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=2 \
   --window-size=1200,352 --screenshot="$OUT/themes.png" "file://$HERE/themes.html" 2>/dev/null
 echo "assets/themes.png"
