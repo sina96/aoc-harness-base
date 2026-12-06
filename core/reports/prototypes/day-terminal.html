@@ -392,9 +392,36 @@ body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#18233
     ]));
   }
 
-  /* ---- example grid with BFS frontier ---- */
-  if (data.example && data.example.kind === "grid") {
-    var rows = data.example.rows, H = rows.length, W = rows[0].length;
+  /* ---- example grid: static when there is no S, BFS frontier from S otherwise ---- */
+  var gridRows = data.example && data.example.kind === "grid" ? data.example.rows || [] : [];
+  var gridHasStart = gridRows.some(function (r) { return r.indexOf("S") >= 0; });
+  if (gridRows.length && !gridHasStart) {
+    var marked = {};
+    (data.example.highlight || []).forEach(function (rc) { marked[rc[0] + "," + rc[1]] = true; });
+    var sW = gridRows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+    var staticEl = h("div", { class: "grid-viz", role: "img", "aria-label": "Example grid " + sW + " by " + gridRows.length });
+    staticEl.style.gridTemplateColumns = "repeat(" + sW + ", var(--cell,30px))";
+    gridRows.forEach(function (r, ry) {
+      for (var rx = 0; rx < sW; rx++) {
+        var sch = r[rx] || " ";
+        var scls = "cell " + (sch === "#" ? "cell--wall" : "cell--open") + (marked[ry + "," + rx] ? " is-path" : "");
+        staticEl.appendChild(h("div", { class: scls, text: sch === "#" || sch === "." || sch === " " ? "" : sch }));
+      }
+    });
+    var legendItems = [h("li", { class: "legend__item legend__item--wall", text: data.example.wall_label || "#" })];
+    if (data.example.highlight && data.example.highlight.length) {
+      legendItems.push(h("li", { class: "legend__item legend__item--path", text: data.example.highlight_label || "highlighted" }));
+    }
+    primary.appendChild(section("example", data.example.caption || "Example", "Fig. 1", [
+      h("figure", { class: "figure" }, [
+        h("div", { class: "figure__frame" }, [staticEl]),
+        h("ul", { class: "legend" }, legendItems),
+        data.example.note ? h("figcaption", { class: "figure__note" }, rich(data.example.note)) : null
+      ])
+    ]));
+  }
+  if (gridRows.length && gridHasStart) {
+    var rows = gridRows, H = rows.length, W = rows[0].length;
     var start, goal, dist = [];
     for (var y = 0; y < H; y++) { dist.push([]); for (var x = 0; x < W; x++) {
       dist[y].push(-1);

@@ -11,9 +11,9 @@ The ladder, its gates and the language track are defined in `.coach/docs/ladder.
 2. **Check the gate.** L3 and L4 need an attempt or plan from the learner. If there isn't one, ask for their current idea in one line. Any idea counts, even a wrong one.
 3. **Give exactly that rung**, at the learner's level from `profile.md`. A nudge is one question or observation. A named technique comes with one sentence on why it fits. Pseudocode stays language-neutral. A skeleton follows the pack's idioms (`.coach/pack/idioms.md`) and leaves every piece of puzzle logic as `TODO(human): <one-line hint>`.
    - **Where code goes**: in coach mode, an L4 skeleton can go into the day's file if the learner wants it there. In old-school mode, and whenever the file already has the learner's code, put it in `scratch/<year>-day<DD>-skeleton.<ext>` (gitignored) or in the chat.
-4. **Record it**: `python3 .coach/bin/coach.py hint <rung>`.
+4. **Record it**: `python3 .coach/bin/coach.py hint <rung>`. Explaining an earlier hint again records nothing.
 5. **Keep hints about the puzzle.** Code style and language standards wait for the review after the solve.
 6. **Stop.** End with the hint itself, or one line offering what's next if the `follow_up_questions` toggle is on.
 
 ## Wrong answer
-Follow the bug-hunting steps in the ladder doc: expected versus actual, a smaller input, the region, then the bug. Let the learner run their own code. Offer to write a tiny test that pins down the example (skill **coach-test**).
+Follow the bug-hunting steps in the ladder doc: expected versus actual, a smaller input, the region, then the bug. Let the learner run their own code. Bug-hunting records no rung (see the ladder doc). Offer to write a tiny test that pins down the example (skill **coach-test**).

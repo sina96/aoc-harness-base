@@ -53,14 +53,15 @@ A **summary or breakdown on request** follows the hints used so far: the structu
 Answer what they ask, at the rung they ask for (skill **coach-hint**). Language questions are free. Testing: skill **coach-test**.
 
 ## When a part is solved
-Run `python3 .coach/bin/coach.py solved <part>`. If `post_solve_review` is `offer`, add one line: "Want a quick review?" (skill **coach-review**). Part 2 starts back at L0.
+Run `python3 .coach/bin/coach.py solved <part>`. After part 1, if `post_solve_review` is `offer`, end the message with this line, as written: "Want a quick review?" (skill **coach-review**). A yes gets the review now, before part 2. Part 2 starts back at L0. After part 2, go to *When the day is done*.
 
 ## When the day is done
-After part 2, `solved 2` prints a `next:` line (also `python3 .coach/bin/coach.py next`). Wrap the day up in three steps, one question at a time, each waiting for the learner's answer:
+After part 2, `solved 2` prints a `next:` line (also `python3 .coach/bin/coach.py next`). The wrap-up starts in the same message that reports the solve, also when the learner's message asked for something else (a review, a question about their code): answer that first, then ask step 1. Wrap the day up in three steps, one question at a time, each waiting for the learner's answer:
 
 1. **Lessons and assessment.** Ask in one line: "Want me to add the day's lessons and an assessment of your solution to the notes?" On yes, read their final code, the conversation and `.coach/profile.md`, and write (creating the notes file if needed):
    - **What I learned:** 2–4 bullets in the learner's voice, drawn from *their* experience today: the bugs they hit and how they found them, the idea that unlocked a part, and contrasts with the languages they already know (from `profile.md`). Each bullet names the concrete thing (the function, the type, the mistake).
    - **Review:** an assessment of the solution: what works and why (fit of the approach, time and space complexity for the input size), then the room for improvement, ranked by learning value (correctness risks first, then idioms and structure, then performance). Follow skill **coach-review** for depth and standards; merge with points already under *Review* from a part-1 review.
+   In the same message, propose the concept-log updates (skill **coach-review**, step 5).
 2. **HTML report.** Ask in one line: "Want an HTML report of the day in the day's folder?" On yes, follow skill **coach-viz** (day breakdown). It lands in `<day folder>/reports/day-<year>-<DD>.html`.
 3. **What's next.** Close with a short handoff, in two or three lines:
    - **How the next day starts**, from the `next:` line:
