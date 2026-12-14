@@ -30,8 +30,8 @@ People come to Advent of Code to learn a language or practise algorithms, and Ad
 
 | Feature | What it does |
 |---|---|
-| **Hints on request** | A ladder from *clarify* to *nudge*, *technique*, *pseudocode* and *skeleton*. |
-| **Pitched to your level** | A two-minute onboarding in your first session records your language level, the algorithms you know and your goal. |
+| **Hints on request** | A ladder from *clarify* to *nudge*, *technique*, *pseudocode* and *skeleton*. At the nudge rung the coach asks questions until you name the technique yourself, and draws the example when you're stuck. |
+| **Pitched to your level** | A two-minute onboarding in your first session records your language level, the algorithms you know, how fresh they are and your goal. |
 | **Old-school mode** | Blocks the agent from editing your puzzle files until you've solved the part. |
 | **Reviews after the solve** | Idioms, language standards and complexity, plus a concept log you approve. |
 | **Recaps** | Refreshers on the patterns AoC repeats (grids, BFS, Dijkstra, memoization, intervals, cycles), starting with your weaker areas. |
@@ -93,7 +93,7 @@ The installer asks a few questions (harnesses, plugin or vendor). Add `--yes` to
 Start your agent in the repo with a first message, for example `claude "Start AoC Coach"` (the same works with `pi` and `codex`). Trust the folder when asked; in Codex, also approve the hooks once with `/hooks`. Opening the agent and saying hi works too. The coach leads the rest:
 
 1. **Existing repo only:** it finds where your past days live, how you start a day, where your inputs go and how you run and test, shows you the mapping and asks you to confirm. From then on it follows your routine, and old-school mode knows which files are yours.
-2. **Four questions about you,** one at a time: what you mainly code in, how much you've used this language, your AoC history and your goal. About two minutes, and you can skip it.
+2. **Five questions about you,** one at a time: what you mainly code in, how much you've used this language, your AoC history, whether you've studied algorithms and how fresh they are, and your goal. About two minutes, and you can skip it.
 3. **A short primer** on thinking in your language for puzzles, unless you're already fluent.
 4. **New repo only, a tour:** what's in the repo, where your first input goes and how it's read, and how to approach a puzzle, in as much detail as your profile calls for.
 

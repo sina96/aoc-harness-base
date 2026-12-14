@@ -35,7 +35,7 @@ Once the learner's restatement holds up, offer once, in one line, to write a sho
 ## Edge cases
 <the ones they noticed or you surfaced>
 ## Approach
-<empty until they have one>
+<empty until they have one; then the state, the move, the technique and why it fits, as in .coach/docs/approach.md>
 ## Review
 <empty until a part is solved>
 ## What I learned

@@ -9,7 +9,7 @@ How a day goes, what to ask for, the commands you type, every setting, old-schoo
 ## First session
 
 Start your agent with `claude "Start AoC Coach"` (or `pi` / `codex` with the same message), or open it and say hi. The coach offers **onboarding**:
-- **Fast** (default, about 2 minutes) asks 4 questions, one at a time: what you mainly code in and for how long, how much you've used this language, whether you've done AoC before and which kinds of days slowed you down, and your goal (learn the language / sharpen algorithms / have fun).
+- **Fast** (default, about 2 minutes) asks 5 questions, one at a time: what you mainly code in and for how long, how much you've used this language, whether you've done AoC before and which kinds of days slowed you down, whether you've studied algorithms and how fresh they are, and your goal (learn the language / sharpen algorithms / have fun).
 - **Custom** also walks through every setting below.
 
 Your answers go into `.coach/profile.md` (gitignored). Unless you're fluent in the language, you also get a 5–8 line *"thinking in <language> for AoC"* primer.
@@ -43,6 +43,7 @@ Paste the puzzle (or its link) and say something like *"day 7"*. The coach:
 <p align="center"><img src="https://raw.githubusercontent.com/sina96/aoc-harness-base/assets/diagram-ladder.png" alt="The hint ladder: clarify, nudge and technique are always available; pseudocode and skeleton after an attempt; the solution is the last resort" width="760"></p>
 
 - **You climb it.** The coach stays on the rung you asked for. With `stuck_nudge` on, it may offer the next rung, at most once per part.
+- **L1 is a conversation.** The coach asks about the puzzle's states, moves and costs until you can name the technique yourself. Open questions like "how should I tackle this?" keep you on L1; ask for the technique by name to move to L2. When you're stuck, it offers a picture of the example.
 - **Rungs reset** for each day and part.
 - **L4 skeletons** follow your language's idioms and leave every piece of puzzle logic as `TODO(human): <hint>`.
 - **Language questions sit outside the ladder.** Syntax, standard library and tooling questions get direct answers.

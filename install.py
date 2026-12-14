@@ -732,10 +732,10 @@ def main() -> int:
         say(f"     {cyan(f'{launch:<26}')}  {dim('# ' + first[h])}")
     if mode == "adopt":
         say(
-            f"  {bold('3.')} The coach maps where your days live, then asks four questions about you (about 3 minutes)."
+            f"  {bold('3.')} The coach maps where your days live, then asks five questions about you (about 3 minutes)."
         )
     else:
-        say(f"  {bold('3.')} The coach asks four questions about you, one at a time (about 2 minutes).")
+        say(f"  {bold('3.')} The coach asks five questions about you, one at a time (about 2 minutes).")
     day1 = bold('"day 1"')
     say(f"  {bold('4.')} Paste a puzzle and say {day1}. Settings: ::status, ::mode old-school (in Pi: /coach …).")
     if log_lines:

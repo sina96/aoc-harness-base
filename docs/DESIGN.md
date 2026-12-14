@@ -107,7 +107,7 @@ Coming back after a gap: the agent looks at the repo (days present, tests, notes
 | Level | What you get |
 |---|---|
 | L0 | Clarify: restate, check understanding, point out edge cases |
-| L1 | Conceptual nudge (a question or an observation) |
+| L1 | Guided discovery: questions that lead you to name the technique yourself, paced to how fresh your algorithms are |
 | L2 | Name the technique ("this is a shortest path on a weighted grid") |
 | L3 | Subgoal pseudocode, or shuffled steps to put in order *(requires an attempt or plan first)* |
 | L4 | Skeleton in the target language with `TODO(human)` holes for all puzzle logic |

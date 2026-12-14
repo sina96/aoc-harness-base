@@ -57,6 +57,9 @@ Plain language works. These prompts are grouped by the moment you'd use them. Th
 
 **Puzzle hints (one rung at a time)**
 - "Hint." / "Next hint."
+- "How should I tackle this?" (the coach asks questions back until you name the technique)
+- "I don't see it. Draw the example's states for me." (a picture, no technique named)
+- "How do you spot which algorithm fits?" (the state, move, cost, goal and size questions)
 - "I'm stuck: I tried a brute force but it's too slow. Hint?"
 - "Just name the technique." (L2)
 - "My plan is: … Give me pseudocode." (L3)

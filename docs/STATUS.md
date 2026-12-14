@@ -30,6 +30,12 @@
 - The session-start context tells the agent to map an adopted repo's layout before onboarding, until `[layout] mapped = true`. It then runs onboarding while there is no profile.
 - README, INSTALL.md and llms.txt describe the same three ways in (ask your agent, new repo, existing repo) and the same first session.
 
+## Added: guided discovery (2026-12-14)
+- L1 is a guided discovery: questions about state, move, cost, goal and size (`approach.md`, *Finding the algorithm*) until the learner names the technique. Open approach questions stay on L1.
+- Onboarding asks a fifth question, about algorithm background and freshness, saved as `cs:` in the profile; it sets the pace of the discovery.
+- `coach-viz` has *Pictures for discovery*: the example's state tree below L2, the technique on a tiny graph from L2.
+- Prompted by Day 5 of 2026 in `aoc-go`, where the coach named BFS when the learner asked "how should we tackle this?".
+
 ## Not yet verified
 - **Live in Codex.** Project hooks need a one-time interactive `/hooks` approval. Check:
   - `::mode old-school` changes `.coach/state.json`;

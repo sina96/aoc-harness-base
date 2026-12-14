@@ -7,17 +7,18 @@ description: Onboard a learner to AoC Coach, write their profile and give the re
 
 Keep it short: **fast** by default (about 2 minutes), **custom** when the learner asks for it.
 
-## Fast: four questions, one at a time
+## Fast: five questions, one at a time
 Ask each question on its own and wait for the answer before the next. When your harness has a question tool (for example `AskUserQuestion` in Claude Code or `ask_user` in Pi), use it for each question, with the suggested answers as options and room for a free-text answer. Otherwise ask one question per message. The learner can say "skip" at any point: write the profile from what you have.
 
 1. **Background**: "What do you mainly code in, and for about how long?" (e.g. "Java at work, 6 years", "student, a year of Python"). This sets how much you explain and which language to compare against.
 2. **This language**: "How much have you used <language>?" (new to it / tutorials or a side project / regular use or at work; roughly how long)
 3. **Puzzles**: "Have you done Advent of Code or similar puzzles before? How far did you get, and what kind of days slowed you down?" (e.g. grids, shortest paths, recursion, huge numbers). The answer shows which algorithm areas are familiar and which are worth growing.
-4. **Goal** for this repo: learn the language / sharpen algorithms / have fun / a mix.
+4. **Algorithms**: "Have you studied algorithms (a CS degree or courses), and how fresh is it?" (studied, and fresh / studied, but rusty / self-taught along the way / never studied them). This sets how the coach guides you toward a technique: a fresh learner names it after a question or two, a rusty one gets a short refresher once it's named, and someone new to algorithms gets smaller steps and pictures.
+5. **Goal** for this repo: learn the language / sharpen algorithms / have fun / a mix.
 
 Read experience from the answers: a developer with years in another stack gets terse answers and comparisons with that stack, even when new to this language. When the learner names their main language, use it for "in Java you'd …, in Go …" contrasts where they help.
 
-If `[coach] global_profile = true` and `~/.config/aoc-coach/profile.md` exists, read it first and ask only what it leaves open (usually Q2 and Q4).
+If `[coach] global_profile = true` and `~/.config/aoc-coach/profile.md` exists, read it first and ask only what it leaves open (usually Q2 and Q5).
 
 ## Custom adds
 - Toggles (see `.coach/config.toml` `[toggles]`): examples, follow-up questions, visualize, post-solve review and its depth (quick/thorough), language tips, stuck nudge, tests.
@@ -36,6 +37,7 @@ Use this shape and keep it under 25 lines:
 - background: <main language or stack, about how long>
 - language: <lang> — <new|beginner|working|fluent> (<one-line evidence>)
 - puzzles: <first time|some years|veteran> (<how far they got>)
+- cs: <fresh|rusty|self-taught|none> (<one-line evidence, e.g. "CS degree, 2015, little algorithm work since">)
 - algorithms: <areas they're at home in>; growing: <areas that slowed them down, or "unknown yet">
 - goal: <…>
 - pitch: <one line: how to talk to this learner, e.g. "terse; compare with Java; skip basics">

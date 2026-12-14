@@ -14,6 +14,11 @@ Pick by shape. `.coach/pack/viz.md` has language-specific print helpers.
 - **Ranges / intervals**: an aligned number line in a text block, or a Markdown table.
 - **Pipeline**: input → parse → model → question, as four short lines.
 
+## Pictures for discovery
+For a learner stuck in the guided discovery (`.coach/docs/ladder.md`), or one who asks to see the problem or the technique.
+- **The day's problem, below L2.** Draw the example's states and moves and let the picture carry the insight, with no technique named. A Mermaid `flowchart TD` from the start state, two or three moves deep, 15 nodes or fewer, with a node label per state and an edge label per move. Mark the states that appear more than once (same label, a `:::repeat` class, and a legend line) and stop expanding them. Close with one question about what the picture shows ("what do the marked nodes have in common?").
+- **The technique, from L2.** First on a tiny graph unrelated to the puzzle (5 to 7 nodes), then on the example: a text block per step showing what the technique keeps (frontier and seen set, distances, memo table). Three to five steps, side by side when they fit.
+
 ## HTML pages (on request)
 Both are self-contained and offline, in the theme from `.coach/config.toml` (`terminal` by default; `blueprint`, `editorial`, or the learner's own `.coach/theme.css`). When the learner asks for another theme, pass `--theme <name>`: the engine saves it as their default, so later reports keep it. Tell them in one line, with `::set theme <name>` to switch back.
 
