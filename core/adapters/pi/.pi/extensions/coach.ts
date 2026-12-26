@@ -24,7 +24,141 @@ const MSG_STATE = "AoC Coach: .coach state and scripts belong to the learner. Th
 const MSG_OLD_SCHOOL = "AoC Coach (old-school mode): puzzle source files are the learner's to write. Offer guidance at the current rung, put an L4 skeleton in a scratch file, or help with tests.";
 const MSG_USER_ONLY = "AoC Coach: mode and settings changes are user-only (/coach mode, /coach set).";
 const MSG_CORRUPT = "AoC Coach: .coach/state.json is unreadable, so solution edits are paused. Ask the learner to fix it or run /coach mode coach.";
-const WRITE_MARKERS = /(?:^|[\s;&|(])(?:>>?|tee|sed\s+-i|perl\s+-[a-z]*i|cp|mv|rm|touch|truncate|dd|install|ln|rsync)(?=\s|$)|[^\s<>&0-9]>>?|\b(?:open\([^)]*['"][wa]|writeFile|write_text|WriteFile|fs\.write)/;
+// Writes hidden inside an inline script (python -c, node -e): their targets can't be parsed, so every word is checked.
+const SCRIPT_WRITES = /\b(?:open\([^)]*['"][wa]|writeFile|write_text|WriteFile|fs\.write)/;
+const QUOTED = /'([^'\s]+)'|"([^"\s]+)"/g; // string literals inside such a script
+// Commands whose every operand is written, and commands that copy or move sources into a destination.
+const WRITE_CMDS = new Set(["rm", "touch", "truncate", "tee", "mkdir"]);
+const COPY_CMDS = new Set(["cp", "mv", "install", "ln", "rsync"]);
+const WRAPPERS = new Set(["sudo", "env", "command", "exec", "nohup", "time", "xargs", "builtin", "nice"]);
+const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
+const REDIRS = ["&>>", "&>", "<<<", "<<-", "<<", "<&", "<>", "<", ">>", ">|", ">&", ">"];
+const DEV = new Set(["/dev/null", "/dev/stdout", "/dev/stderr"]);
+
+type Tok = [kind: "word" | "op" | "redir", text: string];
+
+/** Same as guard.shell_tokens: words, ops and redirections; quotes, comments, fd prefixes, heredoc bodies skipped. */
+export function shellTokens(command: string): Tok[] {
+  const toks: Tok[] = [];
+  let word: string | null = null;
+  const heredocs: [string, boolean][] = [];
+  let wantDelim: boolean | null = null;
+  let i = 0;
+  const n = command.length;
+  const endWord = () => {
+    if (word === null) return;
+    if (wantDelim !== null) { heredocs.push([word, wantDelim]); wantDelim = null; }
+    else toks.push(["word", word]);
+    word = null;
+  };
+  while (i < n) {
+    const c = command[i];
+    if (c === " " || c === "\t") { endWord(); i++; }
+    else if (c === "\n") {
+      endWord();
+      toks.push(["op", ";"]);
+      i++;
+      for (const [delim, strip] of heredocs) {
+        while (i < n) {
+          let j = command.indexOf("\n", i);
+          if (j < 0) j = n;
+          const line = command.slice(i, j);
+          i = j + 1;
+          if ((strip ? line.replace(/^\t+/, "") : line) === delim) break;
+        }
+      }
+      heredocs.length = 0;
+    } else if (c === "'") {
+      let j = command.indexOf("'", i + 1);
+      if (j < 0) j = n;
+      word = (word ?? "") + command.slice(i + 1, j);
+      i = j + 1;
+    } else if (c === '"') {
+      let buf = "";
+      i++;
+      while (i < n && command[i] !== '"') {
+        if (command[i] === "\\" && i + 1 < n) i++;
+        buf += command[i];
+        i++;
+      }
+      word = (word ?? "") + buf;
+      i++;
+    } else if (c === "\\") {
+      if (i + 1 < n && command[i + 1] !== "\n") word = (word ?? "") + command[i + 1];
+      i += 2;
+    } else if (c === "#" && word === null) {
+      const j = command.indexOf("\n", i);
+      i = j < 0 ? n : j;
+    } else if (c === "<" || c === ">" || (c === "&" && command.startsWith(">", i + 1))) {
+      if (word !== null && /^\d+$/.test(word)) word = null; // fd number, as in 2>file
+      endWord();
+      const op = REDIRS.find((o) => command.startsWith(o, i))!;
+      toks.push(["redir", op]);
+      if (op === "<<" || op === "<<-") wantDelim = op === "<<-";
+      i += op.length;
+    } else if (";|&()".includes(c)) {
+      endWord();
+      const op = command.startsWith("&&", i) ? "&&" : command.startsWith("||", i) ? "||" : c;
+      toks.push(["op", op]);
+      i += op.length;
+    } else { word = (word ?? "") + c; i++; }
+  }
+  endWord();
+  return toks;
+}
+
+/** Same as guard.shell_write_targets: redirection targets and the operands of write commands. */
+export function shellWriteTargets(command: string): string[] {
+  const toks = shellTokens(command);
+  const targets: string[] = [];
+  let segment: string[] = [];
+  const flush = () => {
+    const words = segment;
+    segment = [];
+    while (words.length && (ASSIGNMENT.test(words[0]) || WRAPPERS.has(words[0]))) {
+      const wrapper = WRAPPERS.has(words.shift()!);
+      while (wrapper && words.length && words[0].startsWith("-")) words.shift();
+    }
+    if (!words.length) return;
+    const cmd = words[0].split("/").pop()!;
+    const args = words.slice(1);
+    const operands = args.filter((a) => !a.startsWith("-"));
+    if ((cmd === "sed" || cmd === "perl") && args.some((a) => a.startsWith("--in-place") || /^-[a-zA-Z]*i/.test(a))) {
+      targets.push(...operands);
+    } else if (cmd === "dd") {
+      targets.push(...args.filter((a) => a.startsWith("of=")).map((a) => a.slice(3)));
+    } else if (WRITE_CMDS.has(cmd)) {
+      targets.push(...operands);
+    } else if (COPY_CMDS.has(cmd)) {
+      const tdir = args.slice(1).filter((_, k) => args[k] === "-t" || args[k] === "--target-directory");
+      tdir.push(...args.filter((a) => a.startsWith("--target-directory=")).map((a) => a.split("=").slice(1).join("=")));
+      const srcs = tdir.length ? operands.filter((o) => !tdir.includes(o)) : operands.slice(0, -1);
+      const dests = tdir.length ? tdir : operands.slice(-1);
+      targets.push(...dests); // the destination itself, and each source's name inside it
+      for (const d of dests) for (const src of srcs) targets.push(`${d.replace(/\/+$/, "")}/${src.replace(/\/+$/, "").split("/").pop()}`);
+      if (cmd === "mv") targets.push(...srcs);
+    }
+  };
+  for (let k = 0; k < toks.length; k++) {
+    const [kind, text] = toks[k];
+    if (kind === "redir") {
+      const nxt = toks[k + 1];
+      if (nxt && nxt[0] === "word") {
+        k++;
+        const dup = text === ">&" && (/^\d+$/.test(nxt[1]) || nxt[1] === "-");
+        if (!["<", "<<<", "<&"].includes(text) && !dup) targets.push(nxt[1]);
+      }
+    } else if (kind === "op") flush();
+    else segment.push(text);
+  }
+  flush();
+  if (SCRIPT_WRITES.test(command)) {
+    const words = toks.filter(([kind]) => kind === "word").map(([, text]) => text);
+    for (const w of words) for (const m of w.matchAll(QUOTED)) targets.push(m[1] ?? m[2]);
+    targets.push(...words);
+  }
+  return targets.filter((t) => t && !DEV.has(t));
+}
 
 /** Same semantics as coachlib.glob_to_regex: `**\/` = 0+ dirs, `**` = anything, `*` = no slash, `?`, [..]. */
 const globCache = new Map<string, RegExp>();
@@ -91,7 +225,7 @@ function loadState(root: string): { state: State; corrupt: boolean } {
   return { state: s, corrupt: false };
 }
 
-function decide(root: string, cwd: string, kind: "write" | "shell", paths: string[], command: string): string | undefined {
+export function decide(root: string, cwd: string, kind: "write" | "shell", paths: string[], command: string): string | undefined {
   const policy = readJson<Policy>(join(root, ".coach", "policy.json")) ?? {
     protect_always: [".coach/state.json", ".coach/policy.json", ".coach/bin/**"],
     user_only: ["coach\\.py\\s+(mode|set)\\b"],
@@ -113,12 +247,13 @@ function decide(root: string, cwd: string, kind: "write" | "shell", paths: strin
     return undefined;
   }
   for (const pat of policy.user_only ?? []) if (new RegExp(pat).test(command)) return MSG_USER_ONLY;
-  if (!WRITE_MARKERS.test(command)) return undefined;
-  for (let tok of command.split(/\s+/)) {
-    tok = tok.replace(/^['"<>&|;(]+/, "").replace(/['";)&|]+$/, "");
-    if (!tok || tok.startsWith("-")) continue;
+  // A target that contains protected paths (rm -rf .coach) is protected too.
+  const prefixes = (policy.protect_always ?? []).map((g) => g.split(/[*?[]/)[0]);
+  for (const tok of shellWriteTargets(command)) {
     const rel = relToRoot(root, cwd, tok);
-    const reason = rel !== undefined ? check(rel) : undefined;
+    if (rel === undefined) continue;
+    if (prefixes.some((pre) => pre.startsWith(rel.replace(/\/+$/, "") + "/"))) return MSG_STATE;
+    const reason = check(rel);
     if (reason) return reason;
   }
   return undefined;

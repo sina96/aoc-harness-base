@@ -18,6 +18,9 @@ jobs:
         run: uvx ruff check . && uvx ruff format --check .
       - name: pyright
         run: uvx pyright install.py core/coach/bin core/reports/build.py
+      - uses: oven-sh/setup-bun@v2
+      - name: guard tests (guard.py and coach.ts, shared cases)
+        run: python3 -m unittest discover tests && bun test tests/
       - name: shell syntax
         run: for f in install.sh assets/source/render.sh assets/source/publish.sh; do sh -n "$f"; done
       - name: plugin manifests are valid JSON

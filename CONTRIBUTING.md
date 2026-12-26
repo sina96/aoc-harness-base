@@ -32,9 +32,9 @@ uvx pyright install.py core/coach/bin core/reports/build.py
 cd /tmp/aoc-test && python3 .coach/bin/coach.py new-day 2026 1 && go test ./2026/day01
 ```
 
-For a language pack, run the checklist at the end of [packs/SPEC.md](packs/SPEC.md): a fresh day must pass the pack's own `format`, `lint` and `test` commands unchanged. For a change to the guard (`guard.py`) or the Pi extension (`coach.ts`), keep the two in sync: they enforce the same rules.
+For a language pack, run the checklist at the end of [packs/SPEC.md](packs/SPEC.md): a fresh day must pass the pack's own `format`, `lint` and `test` commands unchanged. For a change to the guard (`guard.py`) or the Pi extension (`coach.ts`), keep the two in sync: they enforce the same rules. Add a case to `tests/guard_cases.json` and run `python3 -m unittest discover tests && bun test tests/`; both read the same cases.
 
-CI runs the lint, type check and an install smoke test on every pull request.
+CI runs the lint, type check, guard tests and an install smoke test on every pull request.
 
 ## Pull requests
 

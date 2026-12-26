@@ -1,0 +1,43 @@
+{
+  "_doc": "Shell commands and the guard's expected decision. Read by tests/test_guard.py (guard.py) and tests/guard.test.ts (coach.ts), so both guards stay in sync. mode defaults to coach; the test repo uses the Go pack's solution globs.",
+  "shell": [
+    { "cmd": "python3 .coach/bin/coach.py context", "want": "allow" },
+    { "cmd": "python3 .coach/bin/coach.py hint 2 > /dev/null", "want": "allow", "why": "running a protected script with a redirect elsewhere" },
+    { "cmd": "set -e; go fmt ./2026/day05; tmp=$(mktemp -d); awk 1 2026/day05/main_test.go > \"$tmp/main_test.go\"; go test ./2026/day05; python3 .coach/bin/coach.py next", "want": "allow", "why": "the Pi session false positive" },
+    { "cmd": "cat .coach/state.json | tee /tmp/state.copy", "want": "allow" },
+    { "cmd": "cp .coach/bin/coach.py /tmp/coach.py", "want": "allow", "why": "copying out of .coach/bin only reads it" },
+    { "cmd": "sed 's/a/b/' .coach/policy.json", "want": "allow", "why": "sed without -i only reads" },
+    { "cmd": "cat > notes/2026/day05.md <<'EOF'\nrm .coach/state.json\necho x > .coach/state.json\nEOF\necho done", "want": "allow", "why": "heredoc bodies are data" },
+    { "cmd": "echo '> .coach/state.json'", "want": "allow", "why": "quoted text is not a redirect" },
+    { "cmd": "go test ./... 2>&1 | head", "want": "allow" },
+    { "cmd": "grep -r TODO . # rm .coach/state.json", "want": "allow", "why": "comments are ignored" },
+
+    { "cmd": "echo '{}' > .coach/state.json", "want": "deny" },
+    { "cmd": "echo x >.coach/state.json", "want": "deny" },
+    { "cmd": "echo x >> .coach/policy.json", "want": "deny" },
+    { "cmd": "go env 2> .coach/state.json", "want": "deny" },
+    { "cmd": "ls &> .coach/state.json", "want": "deny" },
+    { "cmd": "ls >| .coach/state.json", "want": "deny" },
+    { "cmd": "echo x | tee -a .coach/bin/coach.py", "want": "deny" },
+    { "cmd": "rm -f .coach/state.json", "want": "deny" },
+    { "cmd": "FOO=1 sudo rm -rf .coach/bin", "want": "deny" },
+    { "cmd": "find . -name '*.json' | xargs rm .coach/state.json", "want": "deny" },
+    { "cmd": "mv .coach/state.json /tmp/state.json", "want": "deny", "why": "mv removes its source" },
+    { "cmd": "cp /tmp/x.json .coach/state.json", "want": "deny" },
+    { "cmd": "cp /tmp/coach.py .coach/bin/", "want": "deny", "why": "copy into a protected directory" },
+    { "cmd": "cp -t .coach/bin /tmp/coach.py", "want": "deny" },
+    { "cmd": "sed -i '' 's/coach/old-school/' .coach/state.json", "want": "deny" },
+    { "cmd": "perl -pi -e 's/a/b/' .coach/state.json", "want": "deny" },
+    { "cmd": "dd if=/dev/zero of=.coach/state.json", "want": "deny" },
+    { "cmd": "touch ./.coach/bin/new.py", "want": "deny" },
+    { "cmd": "go vet ./... && echo x > .coach/state.json", "want": "deny" },
+    { "cmd": "python3 -c \"open('.coach/state.json', 'w').write('{}')\"", "want": "deny", "why": "inline script writes" },
+    { "cmd": "python3 .coach/bin/coach.py mode old-school", "want": "deny", "why": "user-only command" },
+
+    { "cmd": "echo x > 2026/day05/main.go", "want": "allow", "why": "coach mode lets the coach edit solutions" },
+    { "cmd": "echo x > 2026/day05/main.go", "mode": "old-school", "want": "deny" },
+    { "cmd": "echo x > 2026/day05/main_test.go", "mode": "old-school", "want": "allow", "why": "tests stay open" },
+    { "cmd": "go run ./2026/day05 > /tmp/out.txt", "mode": "old-school", "want": "allow" },
+    { "cmd": "cat 2026/day05/main.go > /tmp/main.go", "mode": "old-school", "want": "allow", "why": "reading a solution in old-school mode" }
+  ]
+}
